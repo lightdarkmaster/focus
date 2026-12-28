@@ -55,15 +55,11 @@ class CompletionScreen extends ConsumerWidget {
               }
               final wasFocus = session.sessionType.isFocus;
               final localStart = session.localStart;
-              // Match the timer controller's cycle logic so manual and
-              // auto-start always agree on the next stage.
-              final nextType = ref
-                  .read(timerControllerProvider.notifier)
-                  .nextSessionType(session.sessionType);
-
               return ListView(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 24, vertical: 24),
+                  horizontal: 24,
+                  vertical: 24,
+                ),
                 children: <Widget>[
                   const SizedBox(height: 24),
                   Center(
@@ -85,13 +81,19 @@ class CompletionScreen extends ConsumerWidget {
                         tween: Tween<double>(begin: 0.92, end: 1.0),
                         duration: const Duration(milliseconds: 700),
                         curve: Curves.easeOutCubic,
-                        builder: (context, value, child) => Opacity(opacity: value, child: Transform.scale(scale: value, child: child)),
+                        builder: (context, value, child) => Opacity(
+                          opacity: value,
+                          child: Transform.scale(scale: value, child: child),
+                        ),
                         child: RealisticCandleTimer(
                           remainingDuration: Duration.zero,
-                          totalDuration: Duration(seconds: session.plannedDuration <= 0 ? 1 : session.plannedDuration),
+                          totalDuration: Duration(
+                            seconds: session.plannedDuration <= 0
+                                ? 1
+                                : session.plannedDuration,
+                          ),
                           isRunning: false,
                           isPaused: false,
-                          themeStyle: settings.candleTheme,
                           flameStyle: settings.candleAnimation,
                           sessionType: session.sessionType,
                           size: 220,
@@ -129,8 +131,8 @@ class CompletionScreen extends ConsumerWidget {
                           localStart == null
                               ? session.sessionType.shortLabel
                               : '${session.sessionType.shortLabel} · '
-                                  '${DateUtilsX.formatShortDate(localStart)} · '
-                                  '${DateUtilsX.formatTime(localStart)}',
+                                    '${DateUtilsX.formatShortDate(localStart)} · '
+                                    '${DateUtilsX.formatTime(localStart)}',
                           style: theme.textTheme.bodySmall,
                           textAlign: TextAlign.center,
                         ),
@@ -142,15 +144,10 @@ class CompletionScreen extends ConsumerWidget {
                     onPressed: () async {
                       final timer = ref.read(timerControllerProvider.notifier);
                       await _done(ref, context);
-                      await timer.start(type: nextType);
+                      await timer.start();
                     },
-                    icon: Icon(
-                        nextType.isFocus ? LucideIcons.flame : LucideIcons.coffee),
-                    label: Text(
-                      nextType.isFocus
-                          ? 'Start next focus'
-                          : 'Start ${nextType.shortLabel.toLowerCase()}',
-                    ),
+                    icon: const Icon(LucideIcons.play),
+                    label: const Text('Start next session'),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -160,7 +157,9 @@ class CompletionScreen extends ConsumerWidget {
                           onPressed: () async {
                             await _done(ref, context);
                             if (wasFocus && context.mounted) {
-                              context.push('/notes/new?sessionId=${session.id}');
+                              context.push(
+                                '/notes/new?sessionId=${session.id}',
+                              );
                             }
                           },
                           icon: const Icon(LucideIcons.stickyNote, size: 17),
@@ -199,5 +198,3 @@ class CompletionScreen extends ConsumerWidget {
     if (context.mounted) context.go('/home');
   }
 }
-
-

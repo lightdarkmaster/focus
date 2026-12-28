@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:focus/features/settings/domain/app_settings.dart';
 import 'package:focus/features/timer/domain/timer_session.dart';
 
-
 /// Visual theme for the physical candle.
 class CandleVisualTheme {
   const CandleVisualTheme({
@@ -170,43 +169,6 @@ class CandleVisualTheme {
       tableShadow: tableShadow,
     );
   }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CandleVisualTheme &&
-          other.name == name &&
-          other.waxTop == waxTop &&
-          other.waxMid == waxMid &&
-          other.waxShadow == waxShadow &&
-          other.waxHighlight == waxHighlight &&
-          other.drip == drip &&
-          other.pool == pool &&
-          other.wick == wick &&
-          other.flameCore == flameCore &&
-          other.flameMid == flameMid &&
-          other.flameOuter == flameOuter &&
-          other.glow == glow &&
-          other.backgroundGlow == backgroundGlow &&
-          other.tableShadow == tableShadow;
-
-  @override
-  int get hashCode => Object.hash(
-        name,
-        waxTop,
-        waxMid,
-        waxShadow,
-        waxHighlight,
-        drip,
-        pool,
-        wick,
-        flameCore,
-        flameMid,
-        flameOuter,
-        glow,
-        backgroundGlow,
-        tableShadow,
-      );
 }
 
 enum _FlameVisual { off, calm, flicker }
@@ -255,24 +217,16 @@ class RealisticCandleTimer extends StatefulWidget {
 }
 
 class _RealisticCandleTimerState extends State<RealisticCandleTimer>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin {
   late final AnimationController _flickerController;
   late final AnimationController _meltController;
   late final AnimationController _extinguishController;
   late final AnimationController _lightController;
-  late final AnimationController _flowController;
 
   double _meltFrom = 1;
   double _meltTo = 1;
   bool _wasComplete = false;
   bool _completionNotified = false;
-  bool _reduceMotion = false;
-  bool _disposed = false;
-
-  CandleVisualTheme? _cachedTheme;
-  CandleThemeStyle? _cachedThemeStyle;
-  SessionType? _cachedSessionType;
-  late final Listenable _animations;
 
   @override
   void initState() {
@@ -285,24 +239,12 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
     _extinguishController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
-    )..addStatusListener(_onExtinguishStatus);
+    );
     _lightController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 450),
       value: 1,
     );
-    _flowController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2600),
-    );
-    _animations = Listenable.merge(<Listenable>[
-      _flickerController,
-      _meltController,
-      _extinguishController,
-      _lightController,
-      _flowController,
-    ]);
-    WidgetsBinding.instance.addObserver(this);
 
     final initial = _remainingProgress;
     _meltFrom = initial;
@@ -312,44 +254,9 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
     if (_isComplete) {
       // Render an already-completed candle as fully extinguished.
       _extinguishController.value = 1;
-      _lightController.value = 1;
       _completionNotified = true;
-    } else if (widget.isRunning) {
-      // A newly lit candle eases its flame in from the wick.
-      _lightController.value = 0;
-    } else {
-      _lightController.value = 1;
     }
-    _syncVisuals();
-    if (widget.isRunning && !_isComplete) {
-      _lightController.forward();
-    }
-  }
-
-  CandleVisualTheme get _theme {
-    final style = widget.themeStyle;
-    final session = widget.sessionType;
-    final cached = _cachedTheme;
-    if (cached != null &&
-        _cachedThemeStyle == style &&
-        _cachedSessionType == session) {
-      return cached;
-    }
-    final next = CandleVisualTheme.forStyle(style).forSession(session);
-    _cachedTheme = next;
-    _cachedThemeStyle = style;
-    _cachedSessionType = session;
-    return next;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (reduce != _reduceMotion) {
-      _reduceMotion = reduce;
-      _syncVisuals();
-    }
+    _syncVisuals(animateMelt: false);
   }
 
   @override
@@ -369,12 +276,17 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
       _animateMeltTo(newProgress);
     }
 
-    // A fresh session (idle/done -> running, not a paused resume) relights.
-    final wasInactive = !oldWidget.isRunning && !oldWidget.isPaused;
-    final isFreshStart = widget.isRunning &&
-        wasInactive &&
+    // When a fresh session starts (idle/complete -> running with full candle),
+    // relight smoothly.
+    final wasIdleOrDone =
+        !oldWidget.isRunning ||
+        _progressFor(oldWidget.remainingDuration, oldWidget.totalDuration) <=
+            0.001;
+    final isFreshStart =
+        widget.isRunning &&
+        wasIdleOrDone &&
         newProgress > 0.98 &&
-        (oldProgress <= 0.001 || durationChanged);
+        !_wasComplete;
     if (isFreshStart) {
       _lightController.forward(from: 0);
       _extinguishController.value = 0;
@@ -382,11 +294,10 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
     }
 
     if (runningChanged ||
-        oldWidget.isPaused != widget.isPaused ||
         oldWidget.flameStyle != widget.flameStyle ||
         progressChanged ||
         durationChanged) {
-      _syncVisuals();
+      _syncVisuals(animateMelt: false);
     }
 
     // Completion: extinguish once.
@@ -414,33 +325,30 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
       widget.remainingDuration.inMilliseconds <= 0;
 
   void _animateMeltTo(double target) {
-    final clampedTarget = target.clamp(0.0, 1.0);
+    // Start from the currently displayed height to avoid jumps on rebuilds.
     final current = _displayedProgress;
-    final distance = (current - clampedTarget).abs();
-    // Small per-second countdown steps must track the timer exactly without
-    // restarting a melt animation every tick (which would lag behind time).
-    if (distance < 0.0005 || (widget.isRunning && distance < 0.01)) {
-      _meltFrom = clampedTarget;
-      _meltTo = clampedTarget;
+    _meltFrom = current;
+    _meltTo = target.clamp(0.0, 1.0);
+    if ((_meltFrom - _meltTo).abs() < 0.0005) {
       _meltController.value = 1;
       return;
     }
-    // Start from the currently displayed height to avoid jumps on rebuilds.
-    _meltFrom = current;
-    _meltTo = clampedTarget;
-    // Larger jumps (restore, background return, reset) ease smoothly.
-    final ms = (300 + distance * 600).round().clamp(250, 900);
-    _meltController.duration = Duration(milliseconds: ms);
+    // Melt should feel physical: slower when running, quick on restore/reset.
+    final distance = (_meltFrom - _meltTo).abs();
+    final ms = widget.isRunning
+        ? (700 + distance * 900).round()
+        : (350 + distance * 500).round();
+    _meltController.duration = Duration(milliseconds: ms.clamp(250, 1400));
     _meltController.forward(from: 0);
   }
 
   double get _displayedProgress {
-    final t = Curves.easeOutCubic.transform(_meltController.value);
+    final t = Curves.easeInOutCubic.transform(_meltController.value);
     return _meltFrom + (_meltTo - _meltFrom) * t;
   }
 
-  void _syncVisuals() {
-    final shouldFlicker = !_reduceMotion &&
+  void _syncVisuals({required bool animateMelt}) {
+    final shouldFlicker =
         widget.isRunning &&
         !_isComplete &&
         widget.flameStyle != CandleAnimation.off;
@@ -455,27 +363,19 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
       // Keep a stable value for calm paused flame / still mode.
       if (_flickerController.value == 0) _flickerController.value = 0.45;
     }
-
-    // Ambient wax flow moves only while actively flickering (never paused,
-    // reset, complete, still style, or reduced motion).
-    if (shouldFlicker) {
-      if (!_flowController.isAnimating) _flowController.repeat();
-    } else if (_flowController.isAnimating) {
-      _flowController.stop(canceled: false);
-    }
   }
 
-  void _onExtinguishStatus(AnimationStatus status) {
-    if (status != AnimationStatus.completed) return;
-    if (!mounted || _disposed || _completionNotified || !_isComplete) return;
+  Future<void> _onCompleted() async {
+    if (_flickerController.isAnimating) _flickerController.stop();
+    try {
+      await _extinguishController.forward(from: 0);
+    } catch (_) {
+      // Disposed mid-animation; ignore.
+      return;
+    }
+    if (!mounted || _completionNotified || !_isComplete) return;
     _completionNotified = true;
     widget.onAnimationComplete?.call();
-  }
-
-  void _onCompleted() {
-    if (_flickerController.isAnimating) _flickerController.stop();
-    if (_flowController.isAnimating) _flowController.stop(canceled: false);
-    _extinguishController.forward(from: 0);
   }
 
   _FlameVisual get _flameVisual {
@@ -498,100 +398,87 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    final inactive = state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden;
-    if (inactive) {
-      if (_flowController.isAnimating) _flowController.stop(canceled: false);
-      if (_flickerController.isAnimating) _flickerController.stop(canceled: false);
-    } else if (state == AppLifecycleState.resumed) {
-      _syncVisuals();
-    }
-  }
-
-  @override
   void dispose() {
-    _disposed = true;
-    WidgetsBinding.instance.removeObserver(this);
     _flickerController.dispose();
     _meltController.dispose();
     _extinguishController.dispose();
     _lightController.dispose();
-    _flowController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final baseTheme = _theme;
+    final baseTheme = CandleVisualTheme.forStyle(widget.themeStyle)
+        .forSession(widget.sessionType);
 
     return Semantics(
       label: 'Candle timer',
       value: '${(100 * _remainingProgress).round()} percent remaining',
-      child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _animations,
-          builder: (context, _) {
-            final melt = _displayedProgress;
-            final flickerT = _flickerController.value;
-            final visual = _flameVisual;
-            final extinguish = _isComplete ? _extinguishController.value : 0.0;
-            final light = _lightController.value;
+      child: AnimatedBuilder(
+        animation: Listenable.merge(<Listenable>[
+          _flickerController,
+          _meltController,
+          _extinguishController,
+          _lightController,
+        ]),
+        builder: (context, _) {
+          final melt = _displayedProgress;
+          final flickerT = _flickerController.isAnimating
+              ? _flickerController.value
+              : _flickerController.value;
+          final visual = _flameVisual;
+          final extinguish = _isComplete ? _extinguishController.value : 0.0;
+          final light = _lightController.value;
 
-            // Subtle motion values.
-            double sway = 0;
-            double flameScale = 1;
-            double glowBoost = 0;
-            if (visual == _FlameVisual.flicker && !_isComplete) {
-              final amp = widget.flameStyle == CandleAnimation.lively
-                  ? 1.0
-                  : 0.55;
-              sway = math.sin(flickerT * math.pi * 2) * 0.055 * amp;
-              flameScale = 1.0 +
-                  math.sin(flickerT * math.pi * 2) * 0.06 * amp +
-                  math.cos(flickerT * math.pi * 4) * 0.015 * amp;
-              glowBoost = (math.sin(flickerT * math.pi * 2) + 1) * 0.08 * amp;
-            } else if (visual == _FlameVisual.calm) {
-              sway = 0;
-              flameScale = 0.96;
-              glowBoost = 0.02;
-            } else {
-              flameScale = (1.0 - extinguish).clamp(0.0, 1.0);
-            }
+          // Subtle motion values.
+          double sway = 0;
+          double flameScale = 1;
+          double glowBoost = 0;
+          if (visual == _FlameVisual.flicker && !_isComplete) {
+            final amp = widget.flameStyle == CandleAnimation.lively
+                ? 1.0
+                : 0.55;
+            sway = math.sin(flickerT * math.pi * 2) * 0.055 * amp;
+            flameScale =
+                1.0 +
+                math.sin(flickerT * math.pi * 2) * 0.06 * amp +
+                math.cos(flickerT * math.pi * 4) * 0.015 * amp;
+            glowBoost = (math.sin(flickerT * math.pi * 2) + 1) * 0.08 * amp;
+          } else if (visual == _FlameVisual.calm) {
+            sway = 0;
+            flameScale = 0.96;
+            glowBoost = 0.02;
+          } else {
+            flameScale = (1.0 - extinguish).clamp(0.0, 1.0);
+          }
 
-            // An unlit candle has no flame glow; lit/calm flames keep full glow.
-            final litAmount = _isComplete
-                ? (1.0 - extinguish)
-                : (visual == _FlameVisual.off ? 0.0 : light);
-            final showParticles = !_reduceMotion &&
-                visual == _FlameVisual.flicker &&
-                !_isComplete &&
-                widget.flameStyle != CandleAnimation.off;
+          // Light-in easing for fresh starts.
+          final litAmount = _isComplete ? (1.0 - extinguish) : light;
+          if (!_isComplete &&
+              widget.isRunning &&
+              widget.flameStyle != CandleAnimation.off) {
+            glowBoost += (1 - light) * -0.02;
+          }
 
-            return SizedBox(
-              width: widget.size,
-              height: widget.size * 1.28,
-              child: CustomPaint(
-                painter: _CandlePainter(
-                  progress: melt,
-                  theme: baseTheme,
-                  flameVisual: visual,
-                  flickerT: flickerT,
-                  flowT: _flowController.value,
-                  sway: sway,
-                  flameScale: flameScale,
-                  glowBoost: glowBoost,
-                  extinguish: extinguish,
-                  litAmount: litAmount.clamp(0.0, 1.0),
-                  isRunning: widget.isRunning,
-                  showParticles: showParticles,
-                  showSmoke: extinguish > 0.05,
-                ),
+          return SizedBox(
+            width: widget.size,
+            height: widget.size * 1.28,
+            child: CustomPaint(
+              painter: _CandlePainter(
+                progress: melt,
+                theme: baseTheme,
+                flameVisual: visual,
+                flickerT: flickerT,
+                sway: sway,
+                flameScale: flameScale,
+                glowBoost: glowBoost,
+                extinguish: extinguish,
+                litAmount: litAmount.clamp(0.0, 1.0),
+                isRunning: widget.isRunning,
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -603,30 +490,24 @@ class _CandlePainter extends CustomPainter {
     required this.theme,
     required this.flameVisual,
     required this.flickerT,
-    required this.flowT,
     required this.sway,
     required this.flameScale,
     required this.glowBoost,
     required this.extinguish,
     required this.litAmount,
     required this.isRunning,
-    required this.showParticles,
-    required this.showSmoke,
   });
 
   final double progress;
   final CandleVisualTheme theme;
   final _FlameVisual flameVisual;
   final double flickerT;
-  final double flowT;
   final double sway;
   final double flameScale;
   final double glowBoost;
   final double extinguish;
   final double litAmount;
   final bool isRunning;
-  final bool showParticles;
-  final bool showSmoke;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -639,12 +520,11 @@ class _CandlePainter extends CustomPainter {
     final fullTopY = h * 0.24;
     final maxBodyH = baseY - fullTopY;
     final bodyW = w * 0.34;
-    final preferredRadius = bodyW * 0.26;
+    final radius = bodyW * 0.26;
 
     // Height synchronized to remaining time.
     final p = progress.clamp(0.0, 1.0);
     final bodyH = math.max(0.0, maxBodyH * p);
-    final effectiveRadius = math.min(preferredRadius, bodyH / 2);
     final topY = baseY - bodyH;
     final left = centerX - bodyW / 2;
     final right = centerX + bodyW / 2;
@@ -654,17 +534,13 @@ class _CandlePainter extends CustomPainter {
     _drawWaxPool(canvas, centerX, baseY, bodyW, p);
 
     if (bodyH > 1) {
-      _drawCandleBody(
-          canvas, left, right, topY, baseY, bodyW, bodyH, effectiveRadius);
+      _drawCandleBody(canvas, left, right, topY, baseY, bodyW, bodyH, radius);
       _drawWaxDrips(canvas, left, right, topY, baseY, bodyW, bodyH, p);
       _drawWick(canvas, centerX, topY, bodyH);
       _drawFlame(canvas, centerX, topY, bodyW);
-      _drawRisingParticles(canvas, centerX, topY, bodyW);
     } else {
       _drawEmber(canvas, centerX, baseY);
-      if (showSmoke) {
-        _drawSmoke(canvas, centerX, baseY - 6, strength: 1.0);
-      }
+      _drawSmoke(canvas, centerX, baseY - 6);
     }
   }
 
@@ -675,8 +551,7 @@ class _CandlePainter extends CustomPainter {
     double topY,
     double p,
   ) {
-    final intensity =
-        (0.08 + 0.35 * litAmount + glowBoost) * (p > 0 ? 1 : 0.2);
+    final intensity = (0.18 + 0.25 * litAmount + glowBoost) * (p > 0 ? 1 : 0.2);
     final glowCenter = Offset(cx, topY - size.height * 0.05);
     final paint = Paint()
       ..shader =
@@ -805,50 +680,46 @@ class _CandlePainter extends CustomPainter {
       ).createShader(Rect.fromLTRB(left, topY, right, baseY));
     canvas.drawRRect(bodyRect, bodyPaint);
 
-    if (bodyH > 8) {
-      // Subtle vertical wax streaks for realism.
-      final streakTop = topY + math.min(radius, bodyH * 0.35);
-      final streakPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = theme.waxHighlight.withValues(alpha: 0.18);
-      for (final dx in <double>[-0.22, -0.05, 0.12, 0.28]) {
-        final x = left + bodyW * (0.5 + dx);
-        canvas.drawLine(
-          Offset(x, streakTop),
-          Offset(x, baseY - 4),
-          streakPaint,
-        );
-      }
-      final shadowStreak = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..color = theme.waxShadow.withValues(alpha: 0.18);
-      for (final dx in <double>[-0.32, 0.34]) {
-        final x = left + bodyW * (0.5 + dx);
-        canvas.drawLine(
-          Offset(x, streakTop + 6),
-          Offset(x, baseY - 6),
-          shadowStreak,
-        );
-      }
-
-      // Soft inner shadow near edges.
-      canvas.drawRRect(
-        bodyRect.deflate(1.2),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.2
-          ..color = Colors.black.withValues(alpha: 0.08),
+    // Subtle vertical wax streaks for realism.
+    final streakPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = theme.waxHighlight.withValues(alpha: 0.18);
+    for (final dx in <double>[-0.22, -0.05, 0.12, 0.28]) {
+      final x = left + bodyW * (0.5 + dx);
+      canvas.drawLine(
+        Offset(x, topY + radius),
+        Offset(x, baseY - 4),
+        streakPaint,
+      );
+    }
+    final shadowStreak = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = theme.waxShadow.withValues(alpha: 0.18);
+    for (final dx in <double>[-0.32, 0.34]) {
+      final x = left + bodyW * (0.5 + dx);
+      canvas.drawLine(
+        Offset(x, topY + radius + 6),
+        Offset(x, baseY - 6),
+        shadowStreak,
       );
     }
 
+    // Soft inner shadow near edges.
+    canvas.drawRRect(
+      bodyRect.deflate(1.2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..color = Colors.black.withValues(alpha: 0.08),
+    );
+
     // Top rim / melted wax lip.
-    final rimH = math.min(bodyH * 0.5, radius * 1.15);
     final rimRect = Rect.fromCenter(
-      center: Offset((left + right) / 2, topY + rimH / 3),
+      center: Offset((left + right) / 2, topY + 2),
       width: bodyW - 2,
-      height: rimH,
+      height: radius * 1.15,
     );
     canvas.drawOval(
       rimRect,
@@ -861,11 +732,10 @@ class _CandlePainter extends CustomPainter {
     );
 
     // Wax pool on top surface.
-    final poolH = math.min(bodyH * 0.35, radius * 0.62);
     final poolRect = Rect.fromCenter(
-      center: Offset((left + right) / 2, topY + poolH / 2),
+      center: Offset((left + right) / 2, topY + 3),
       width: bodyW * 0.72,
-      height: poolH,
+      height: radius * 0.62,
     );
     canvas.drawOval(
       poolRect,
@@ -873,9 +743,9 @@ class _CandlePainter extends CustomPainter {
     );
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset((left + right) / 2 - bodyW * 0.12, topY + poolH * 0.35),
+        center: Offset((left + right) / 2 - bodyW * 0.12, topY + 1),
         width: bodyW * 0.28,
-        height: poolH * 0.36,
+        height: radius * 0.22,
       ),
       Paint()..color = theme.waxHighlight.withValues(alpha: 0.55),
     );
@@ -892,54 +762,67 @@ class _CandlePainter extends CustomPainter {
     double p,
   ) {
     final melted = (1 - p).clamp(0.0, 1.0);
-    // Deterministic, organic-looking drips driven by elapsed melt progress.
+    // A few fixed drips that "grow" as melting progresses.
     final drips = <_Drip>[
-      _Drip(x: left + bodyW * 0.16, start: 0.05, length: 0.36, width: 0.082, lean: -0.012),
-      _Drip(x: left + bodyW * 0.74, start: 0.12, length: 0.28, width: 0.074, lean: 0.010),
-      _Drip(x: left + bodyW * 0.55, start: 0.30, length: 0.20, width: 0.064, lean: 0.004),
-      _Drip(x: left + bodyW * 0.34, start: 0.48, length: 0.15, width: 0.058, lean: -0.006),
+      _Drip(x: left + bodyW * 0.18, start: 0.08, length: 0.34, width: 0.085),
+      _Drip(x: left + bodyW * 0.74, start: 0.16, length: 0.26, width: 0.075),
+      _Drip(x: left + bodyW * 0.56, start: 0.38, length: 0.18, width: 0.065),
     ];
 
     for (final drip in drips) {
-      final visible = ((melted - drip.start) / 0.28).clamp(0.0, 1.0);
+      final visible = ((melted - drip.start) / 0.25).clamp(0.0, 1.0);
       if (visible <= 0) continue;
-      final flow = showParticles
-          ? (math.sin((flowT * math.pi * 2) + drip.start * 10) * 0.008)
-          : 0.0;
-      final dripLen = bodyH * (drip.length + flow) * Curves.easeOutCubic.transform(visible);
+      final dripLen = bodyH * drip.length * visible;
       final dripW = bodyW * drip.width;
-      final top = topY + bodyH * 0.055;
+      final top = topY + bodyH * 0.06;
       final bottom = math.min(top + dripLen, baseY - 4);
       if (bottom <= top + 6) continue;
-      final cx = drip.x + bodyW * drip.lean;
-      final bulge = dripW * (0.18 + 0.08 * math.sin(drip.start * 20));
 
       final path = Path()
-        ..moveTo(cx - dripW / 2, top)
-        ..cubicTo(cx - dripW / 2 - bulge, top + dripLen * 0.28, cx - dripW * 0.55, top + dripLen * 0.72, cx - dripW * 0.16, bottom - dripW * 0.28)
-        ..quadraticBezierTo(cx, bottom, cx + dripW * 0.16, bottom - dripW * 0.28)
-        ..cubicTo(cx + dripW * 0.55, top + dripLen * 0.72, cx + dripW / 2 + bulge * 0.4, top + dripLen * 0.28, cx + dripW / 2, top)
+        ..moveTo(drip.x - dripW / 2, top)
+        ..quadraticBezierTo(
+          drip.x - dripW / 2,
+          (top + bottom) / 2,
+          drip.x - dripW * 0.15,
+          bottom - dripW * 0.35,
+        )
+        ..quadraticBezierTo(
+          drip.x,
+          bottom,
+          drip.x + dripW * 0.15,
+          bottom - dripW * 0.35,
+        )
+        ..quadraticBezierTo(
+          drip.x + dripW / 2,
+          (top + bottom) / 2,
+          drip.x + dripW / 2,
+          top,
+        )
         ..close();
 
       canvas.drawPath(
         path,
         Paint()
-          ..shader = LinearGradient(
-            colors: <Color>[
-              theme.waxHighlight.withValues(alpha: 0.92),
-              theme.drip,
-              theme.waxShadow.withValues(alpha: 0.82),
-            ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ).createShader(Rect.fromLTRB(cx - dripW, top, cx + dripW, bottom)),
+          ..shader =
+              LinearGradient(
+                colors: <Color>[
+                  theme.waxHighlight.withValues(alpha: 0.9),
+                  theme.drip,
+                  theme.waxShadow.withValues(alpha: 0.8),
+                ],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ).createShader(
+                Rect.fromLTRB(drip.x - dripW, top, drip.x + dripW, bottom),
+              ),
       );
+      // Highlight.
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.8
-          ..color = theme.waxHighlight.withValues(alpha: 0.30),
+          ..color = theme.waxHighlight.withValues(alpha: 0.35),
       );
     }
 
@@ -982,9 +865,7 @@ class _CandlePainter extends CustomPainter {
 
   void _drawFlame(Canvas canvas, double cx, double topY, double bodyW) {
     if (flameVisual == _FlameVisual.off) {
-      if (showSmoke) {
-        _drawSmoke(canvas, cx, topY - 8, strength: extinguish);
-      }
+      _drawSmoke(canvas, cx, topY - 8);
       return;
     }
 
@@ -1027,9 +908,7 @@ class _CandlePainter extends CustomPainter {
     }
 
     if (extinguishScale <= 0.05) {
-      if (showSmoke) {
-        _drawSmoke(canvas, cx, wickTop - 6, strength: extinguish);
-      }
+      _drawSmoke(canvas, cx, wickTop - 6, strength: extinguish);
       return;
     }
 
@@ -1115,7 +994,7 @@ class _CandlePainter extends CustomPainter {
     );
 
     // Smoke wisps during extinguish.
-    if (showSmoke && extinguish > 0.15) {
+    if (extinguish > 0.15) {
       _drawSmoke(canvas, cx, tip.dy - 4, strength: extinguish);
     }
   }
@@ -1155,34 +1034,18 @@ class _CandlePainter extends CustomPainter {
     canvas.drawCircle(Offset(cx, baseY - 8), 10, glow);
   }
 
-  void _drawRisingParticles(Canvas canvas, double cx, double topY, double bodyW) {
-    if (!showParticles || flameVisual == _FlameVisual.off) return;
-    final count = flameVisual == _FlameVisual.flicker ? 4 : 2;
-    for (var i = 0; i < count; i++) {
-      final phase = (flowT + i / count) % 1.0;
-      final y = topY - 18 - phase * bodyW * 0.9;
-      final x = cx + math.sin((flowT * math.pi * 2) + i * 1.7) * (4 + i * 1.2);
-      final alpha = (1 - phase) * (flameVisual == _FlameVisual.flicker ? 0.18 : 0.08);
-      final r = 1.2 + (1 - phase) * 1.4;
-      canvas.drawCircle(Offset(x, y), r, Paint()..color = theme.flameCore.withValues(alpha: alpha));
-    }
-  }
-
   @override
   bool shouldRepaint(covariant _CandlePainter old) {
     return old.progress != progress ||
         old.theme != theme ||
         old.flameVisual != flameVisual ||
         old.flickerT != flickerT ||
-        old.flowT != flowT ||
         old.sway != sway ||
         old.flameScale != flameScale ||
         old.glowBoost != glowBoost ||
         old.extinguish != extinguish ||
         old.litAmount != litAmount ||
-        old.isRunning != isRunning ||
-        old.showParticles != showParticles ||
-        old.showSmoke != showSmoke;
+        old.isRunning != isRunning;
   }
 }
 
@@ -1192,17 +1055,9 @@ class _Drip {
     required this.start,
     required this.length,
     required this.width,
-    required this.lean,
   });
   final double x;
   final double start;
   final double length;
   final double width;
-  final double lean;
 }
-
-
-
-
-
-

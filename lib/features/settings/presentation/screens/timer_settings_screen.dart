@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
@@ -13,11 +13,17 @@ import 'package:focus/shared/providers/app_providers.dart';
 import 'package:focus/shared/widgets/app_card.dart';
 import 'package:focus/shared/widgets/settings_tile.dart';
 
-class TimerSettingsScreen extends ConsumerWidget {
+class TimerSettingsScreen extends ConsumerStatefulWidget {
   const TimerSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TimerSettingsScreen> createState() =>
+      _TimerSettingsScreenState();
+}
+
+class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
+@override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settings = ref.watch(appSettingsProvider);
     final notifier = ref.read(appSettingsProvider.notifier);
@@ -114,8 +120,8 @@ class TimerSettingsScreen extends ConsumerWidget {
                 const SizedBox(height: 14),
                 _CandleThemePicker(
                   selected: settings.candleTheme,
-                  onSelect: (value) =>
-                      notifier.patch((s) => s.copyWith(candleTheme: value)),
+                  onSelect: (style) =>
+                      notifier.patch((s) => s.copyWith(candleTheme: style)),
                 ),
               ],
             ),
@@ -208,7 +214,16 @@ class TimerSettingsScreen extends ConsumerWidget {
   }
 }
 
-String _candleThemeLabel(CandleThemeStyle style) => style.label;
+String _candleThemeLabel(CandleThemeStyle style) {
+  final words = style.name
+      .replaceAll('_', ' ')
+      .replaceAllMapped(
+        RegExp(r'([a-z0-9])([A-Z])'),
+        (match) => '${match.group(1)} ${match.group(2)}',
+      );
+  if (words.isEmpty) return words;
+  return words[0].toUpperCase() + words.substring(1);
+}
 
 class _CandleThemePicker extends StatelessWidget {
   const _CandleThemePicker({required this.selected, required this.onSelect});
@@ -235,26 +250,43 @@ class _CandleThemePicker extends StatelessWidget {
         final style = CandleThemeStyle.values[index];
         final isSelected = style == selected;
         final visual = CandleVisualTheme.forStyle(style);
+        final isDark = theme.brightness == Brightness.dark;
         return InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           onTap: () => onSelect(style),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              color: isDark
+                  ? Colors.white.withValues(alpha: isSelected ? 0.10 : 0.05)
+                  : Colors.white.withValues(alpha: isSelected ? 0.72 : 0.52),
               border: Border.all(
                 color: isSelected
-                    ? theme.colorScheme.primary
-                    : theme.dividerColor.withValues(alpha: 0.4),
+                    ? theme.colorScheme.primary.withValues(alpha: 0.9)
+                    : (isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.white.withValues(alpha: 0.65)),
                 width: isSelected ? 1.6 : 1,
               ),
+              boxShadow: isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.18,
+                        ),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ]
+                  : null,
             ),
             child: Column(
               children: <Widget>[
                 Expanded(
                   child: IgnorePointer(
+                    ignoring: false,
                     child: RealisticCandleTimer(
                       remainingDuration: const Duration(minutes: 18),
                       totalDuration: const Duration(minutes: 25),
@@ -279,7 +311,7 @@ class _CandleThemePicker extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  style.description,
+                  'A unique candle look for your focus sessions.',
                   style: theme.textTheme.bodySmall,
                   textAlign: TextAlign.center,
                   maxLines: 2,
@@ -332,10 +364,12 @@ class _SliderSetting extends StatelessWidget {
           children: <Widget>[
             Text(label, style: theme.textTheme.bodyLarge),
             const Spacer(),
-            Text('$value $suffix',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                )),
+            Text(
+              '$value $suffix',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
           ],
         ),
         Slider(
@@ -349,3 +383,6 @@ class _SliderSetting extends StatelessWidget {
     );
   }
 }
+
+
+

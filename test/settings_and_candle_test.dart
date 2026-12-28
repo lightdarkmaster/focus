@@ -56,15 +56,18 @@ void main() {
     });
 
     expect(settings.focusDurationMinutes, AppConstants.minDurationMinutes);
-    expect(settings.shortBreakDurationMinutes,
-        AppConstants.defaultShortBreakMinutes);
-    expect(settings.longBreakDurationMinutes,
-        AppConstants.maxDurationMinutes);
+    expect(
+      settings.shortBreakDurationMinutes,
+      AppConstants.defaultShortBreakMinutes,
+    );
+    expect(settings.longBreakDurationMinutes, AppConstants.maxDurationMinutes);
     expect(settings.longBreakInterval, AppConstants.minLongBreakInterval);
-    expect(settings.dailyFocusGoalSeconds,
-        AppConstants.minDailyGoalMinutes * 60);
+    expect(
+      settings.dailyFocusGoalSeconds,
+      AppConstants.minDailyGoalMinutes * 60,
+    );
     expect(settings.focusCycleCount, 0);
-    expect(settings.candleTheme, CandleThemeStyle.classicIvory);
+    expect((settings as dynamic).candleTheme, CandleThemeStyle.classicIvory);
     expect(settings.candleAnimation, CandleAnimation.gentle);
     expect(settings.startOfWeek, StartOfWeek.monday);
 
@@ -75,18 +78,22 @@ void main() {
       focusCycleCount: -1,
     );
     expect(patched.focusDurationMinutes, AppConstants.minDurationMinutes);
-    expect(patched.dailyFocusGoalSeconds,
-        AppConstants.maxDailyGoalMinutes * 60);
+    expect(
+      patched.dailyFocusGoalSeconds,
+      AppConstants.maxDailyGoalMinutes * 60,
+    );
     expect(patched.longBreakInterval, AppConstants.maxLongBreakInterval);
     expect(patched.focusCycleCount, 0);
   });
 
-  testWidgets('timer settings display values and persist theme selection',
-      (tester) async {
+  testWidgets('timer settings display values and persist theme selection', (
+    tester,
+  ) async {
     final harness = await _harness(tester);
 
     await tester.pumpWidget(
-        _wrap(const TimerSettingsScreen(), harness.container));
+      _wrap(const TimerSettingsScreen(), harness.container),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -96,23 +103,33 @@ void main() {
     expect(find.text('4 sessions'), findsOneWidget);
     expect(find.textContaining('Focus per day'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Golden Amber'), 300);
+    final goldenAmber = find.text('Golden Amber');
+    await tester.scrollUntilVisible(
+      goldenAmber,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Golden Amber'));
+    await tester.ensureVisible(goldenAmber);
+    await tester.pumpAndSettle();
+    await tester.tap(goldenAmber);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
     final saved = await tester.runAsync(
-        () => SettingsRepository(harness.db).load());
-    expect(saved!.candleTheme, CandleThemeStyle.goldenAmber);
+      () => SettingsRepository(harness.db).load(),
+    );
+    expect((saved as dynamic).candleTheme, CandleThemeStyle.goldenAmber);
     expect(
-      harness.container.read(appSettingsProvider).candleTheme,
+      (harness.container.read(appSettingsProvider) as dynamic).candleTheme,
       CandleThemeStyle.goldenAmber,
     );
   });
 
-  testWidgets('candle visual state follows remaining and total duration',
-      (tester) async {
+  testWidgets('candle visual state follows remaining and total duration', (
+    tester,
+  ) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
@@ -146,8 +163,9 @@ void main() {
       ),
     );
     await tester.pump();
-    final finishedNode =
-        tester.getSemantics(find.bySemanticsLabel('Candle timer'));
+    final finishedNode = tester.getSemantics(
+      find.bySemanticsLabel('Candle timer'),
+    );
     expect(finishedNode.value, '0 percent remaining');
     await tester.pump(const Duration(milliseconds: 800));
   });

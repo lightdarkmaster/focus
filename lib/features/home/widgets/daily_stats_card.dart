@@ -2,7 +2,6 @@
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:focus/core/theme/app_colors.dart';
 import 'package:focus/core/utils/duration_utils.dart';
 import 'package:focus/features/analytics/presentation/analytics_providers.dart';
 import 'package:focus/features/history/presentation/history_providers.dart';
@@ -59,10 +58,13 @@ class DailyStatsCard extends ConsumerWidget {
             itemCount: items.length,
             itemBuilder: (context, index) {
               final item = items[index];
+              final isDark = theme.brightness == Brightness.dark;
               return Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
-                  color: AppPalette.of(context).secondaryBackground,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.04)
+                      : Colors.white.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -100,4 +102,3 @@ class DailyStatsCard extends ConsumerWidget {
     );
   }
 }
-

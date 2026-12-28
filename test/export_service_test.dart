@@ -20,19 +20,25 @@ void main() {
     final service = ExportService(harness.db);
 
     final now = DateTime.now().toUtc();
-    final session = sampleSession(id: 'session-export', start: now, completed: 1200);
+    final session = sampleSession(
+      id: 'session-export',
+      start: now,
+      completed: 1200,
+    );
     await sessions.save(session);
-    await notes.create(Note(
-      id: 'note-export',
-      title: 'Focus notes, with comma',
-      content: 'Line one\n"quoted" line two',
-      category: NoteCategory.ideas,
-      isFavorite: true,
-      isArchived: false,
-      sessionId: session.id,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await notes.create(
+      Note(
+        id: 'note-export',
+        title: 'Focus notes, with comma',
+        content: 'Line one\n"quoted" line two',
+        category: NoteCategory.ideas,
+        isFavorite: true,
+        isArchived: false,
+        sessionId: session.id,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     final backup = await service.exportJson();
     final decoded = jsonDecode(backup) as Map<String, dynamic>;
@@ -48,7 +54,10 @@ void main() {
     expect(result.sessions, 1);
     expect(result.notes, 1);
     expect((await sessions.getAll()).single.id, session.id);
-    expect((await notes.getForSession(session.id)).single.title, 'Focus notes, with comma');
+    expect(
+      (await notes.getForSession(session.id)).single.title,
+      'Focus notes, with comma',
+    );
     expect((await sessions.getDailySummary(DateTime.now())).focusSeconds, 1200);
   });
 
@@ -58,17 +67,19 @@ void main() {
     final service = ExportService(harness.db);
     final now = DateTime.now().toUtc();
 
-    await NotesRepository(harness.db).create(Note(
-      id: '',
-      title: 'Hello, "world"',
-      content: 'First line\nSecond line',
-      category: NoteCategory.work,
-      isFavorite: false,
-      isArchived: false,
-      sessionId: null,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await NotesRepository(harness.db).create(
+      Note(
+        id: '',
+        title: 'Hello, "world"',
+        content: 'First line\nSecond line',
+        category: NoteCategory.work,
+        isFavorite: false,
+        isArchived: false,
+        sessionId: null,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     final csv = await service.exportNotesCsv();
     expect(csv, contains('"Hello, ""world"""'));
@@ -80,7 +91,9 @@ void main() {
     addTearDown(harness.dispose);
     final sessions = TimerSessionRepository(harness.db);
     final service = ExportService(harness.db);
-    await sessions.save(sampleSession(id: 'existing', start: DateTime.now().toUtc()));
+    await sessions.save(
+      sampleSession(id: 'existing', start: DateTime.now().toUtc()),
+    );
 
     await expectLater(service.importJson('{not json'), throwsFormatException);
     await expectLater(

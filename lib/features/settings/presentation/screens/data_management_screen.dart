@@ -199,14 +199,18 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                         title: 'Export notes (CSV)',
                         subtitle: 'Spreadsheet-friendly notes',
                         onTap: () async => _export(
-                            await exportService.exportNotesCsv(), 'csv'),
+                          await exportService.exportNotesCsv(),
+                          'csv',
+                        ),
                       ),
                       SettingsTile(
                         icon: LucideIcons.table2,
                         title: 'Export history (CSV)',
                         subtitle: 'All timed sessions',
                         onTap: () async => _export(
-                            await exportService.exportSessionsCsv(), 'csv'),
+                          await exportService.exportSessionsCsv(),
+                          'csv',
+                        ),
                         isLast: true,
                       ),
                     ],
@@ -224,15 +228,19 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                         onTap: _pickAndImport,
                       ),
                       ExpansionTile(
-                        leading: Icon(LucideIcons.clipboardPaste,
-                            color: theme.colorScheme.primary),
-                        title: Text('Paste backup JSON',
-                            style: theme.textTheme.bodyLarge
-                                ?.copyWith(fontSize: 15)),
+                        leading: Icon(
+                          LucideIcons.clipboardPaste,
+                          color: theme.colorScheme.primary,
+                        ),
+                        title: Text(
+                          'Paste backup JSON',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontSize: 15,
+                          ),
+                        ),
                         children: <Widget>[
                           Padding(
-                            padding:
-                                const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                             child: Column(
                               children: <Widget>[
                                 TextField(
@@ -267,8 +275,11 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                     icon: LucideIcons.trash2,
                     title: 'Clear all local data',
                     subtitle: 'Permanently remove notes, history and settings',
-                    trailing: Icon(LucideIcons.chevronRight,
-                        size: 18, color: AppPalette.of(context).error),
+                    trailing: Icon(
+                      LucideIcons.chevronRight,
+                      size: 18,
+                      color: AppPalette.of(context).error,
+                    ),
                     onTap: _clearAll,
                     isLast: true,
                   ),
@@ -285,4 +296,3 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
     );
   }
 }
-

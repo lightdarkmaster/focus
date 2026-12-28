@@ -112,7 +112,11 @@ class SettingsTile extends StatelessWidget {
         if (!isLast)
           Padding(
             padding: const EdgeInsets.only(left: 66),
-            child: Divider(height: 1, color: palette.border),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: palette.border.withValues(alpha: 0.55),
+            ),
           ),
       ],
     );

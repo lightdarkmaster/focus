@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:focus/core/theme/app_colors.dart';
@@ -37,13 +37,13 @@ abstract final class AppTheme {
     final palette = AppPalette(
       secondaryBackground: secondaryBackground,
       border: isDark
-          ? Colors.white.withValues(alpha: 0.08)
-          : AppColors.lightText.withValues(alpha: 0.09),
+          ? Colors.white.withValues(alpha: 0.10)
+          : AppColors.lightText.withValues(alpha: 0.10),
       candleGlow: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
           .withValues(alpha: isDark ? 0.28 : 0.16),
       shadow: isDark
-          ? Colors.black.withValues(alpha: 0.32)
-          : AppColors.lightText.withValues(alpha: 0.08),
+          ? Colors.black.withValues(alpha: 0.35)
+          : const Color(0xFF5A4630).withValues(alpha: 0.10),
       success: success,
       error: error,
       isDark: isDark,
@@ -61,7 +61,7 @@ abstract final class AppTheme {
         thickness: 1,
       ),
       cardTheme: CardThemeData(
-        color: surface,
+        color: surface.withValues(alpha: isDark ? 0.72 : 0.82),
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -71,7 +71,9 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: secondaryBackground,
+        fillColor: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.62),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         hintStyle: TextStyle(color: muted.withValues(alpha: 0.75)),
@@ -121,6 +123,12 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: primary,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: text),
       ),
@@ -133,22 +141,38 @@ abstract final class AppTheme {
             states.contains(WidgetState.selected)
                 ? primary
                 : secondaryBackground),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? primary.withValues(alpha: 0.0)
+                : palette.border),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: primary,
         thumbColor: primary,
-        inactiveTrackColor: palette.border,
+        inactiveTrackColor: primary.withValues(alpha: isDark ? 0.22 : 0.18),
         overlayColor: primary.withValues(alpha: 0.15),
+        trackHeight: 4,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: secondaryBackground,
-        selectedColor: primary.withValues(alpha: 0.18),
+        backgroundColor: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.55),
+        selectedColor: primary.withValues(alpha: isDark ? 0.22 : 0.16),
         labelStyle: TextStyle(color: text, fontSize: 12),
         side: BorderSide(color: palette.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        checkmarkColor: primary,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: isDark ? const Color(0xF02A2725) : const Color(0xF7FFFFFF),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: palette.border),
+        ),
+        elevation: 8,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: surface,
+        backgroundColor: Colors.transparent,
         indicatorColor: primary.withValues(alpha: isDark ? 0.18 : 0.14),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
               fontSize: 11,
@@ -164,35 +188,47 @@ abstract final class AppTheme {
         elevation: 0,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: background.withValues(alpha: 0.0),
         foregroundColor: text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: AppTypography.build(text, muted).titleLarge,
         systemOverlayStyle: isDark
             ? SystemUiOverlayStyle.light.copyWith(
                 statusBarColor: Colors.transparent,
-                systemNavigationBarColor: background,
+                systemNavigationBarColor: Colors.transparent,
+                systemNavigationBarDividerColor: Colors.transparent,
               )
             : SystemUiOverlayStyle.dark.copyWith(
                 statusBarColor: Colors.transparent,
-                systemNavigationBarColor: background,
+                systemNavigationBarColor: Colors.transparent,
+                systemNavigationBarDividerColor: Colors.transparent,
               ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: surface,
+        backgroundColor: isDark ? const Color(0xF2262321) : const Color(0xF7FFFFFF),
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: surface,
+        backgroundColor: isDark ? const Color(0xF2292624) : const Color(0xFAFFFCF8),
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: palette.border),
+        ),
         titleTextStyle: AppTypography.build(text, muted).titleLarge,
         contentTextStyle: AppTypography.build(text, muted).bodyMedium,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? const Color(0xF035322F) : const Color(0xF23A332C),
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       extensions: <ThemeExtension<dynamic>>[palette],
       splashFactory: InkSparkle.splashFactory,
