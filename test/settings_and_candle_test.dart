@@ -67,7 +67,7 @@ void main() {
       AppConstants.minDailyGoalMinutes * 60,
     );
     expect(settings.focusCycleCount, 0);
-    expect((settings as dynamic).candleTheme, CandleThemeStyle.classicIvory);
+    expect((settings as dynamic).candleTheme, CandleThemeStyle.classic);
     expect(settings.candleAnimation, CandleAnimation.gentle);
     expect(settings.startOfWeek, StartOfWeek.monday);
 
@@ -103,16 +103,16 @@ void main() {
     expect(find.text('4 sessions'), findsOneWidget);
     expect(find.textContaining('Focus per day'), findsOneWidget);
 
-    final goldenAmber = find.text('Golden Amber');
+    final oceanTheme = find.text('Ocean');
     await tester.scrollUntilVisible(
-      goldenAmber,
+      oceanTheme,
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(goldenAmber);
+    await tester.ensureVisible(oceanTheme);
     await tester.pumpAndSettle();
-    await tester.tap(goldenAmber);
+    await tester.tap(oceanTheme);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
@@ -120,10 +120,10 @@ void main() {
     final saved = await tester.runAsync(
       () => SettingsRepository(harness.db).load(),
     );
-    expect((saved as dynamic).candleTheme, CandleThemeStyle.goldenAmber);
+    expect((saved as dynamic).candleTheme, CandleThemeStyle.ocean);
     expect(
       (harness.container.read(appSettingsProvider) as dynamic).candleTheme,
-      CandleThemeStyle.goldenAmber,
+      CandleThemeStyle.ocean,
     );
   });
 

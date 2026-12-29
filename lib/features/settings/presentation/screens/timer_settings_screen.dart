@@ -144,6 +144,7 @@ class TimerSettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   _CandleThemePicker(
                     selected: settings.candleTheme,
+                    flameStyle: settings.candleAnimation,
                     onSelect: (style) =>
                         notifier.patch((s) => s.copyWith(candleTheme: style)),
                   ),
@@ -198,6 +199,8 @@ class TimerSettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   _HourglassThemePicker(
                     selected: settings.hourglassTheme,
+                    sandColor: settings.hourglassSandColor,
+                    frameStyle: settings.hourglassFrameStyle,
                     onSelect: (style) => notifier.patch(
                       (s) => s.copyWith(hourglassTheme: style),
                     ),
@@ -304,9 +307,14 @@ class TimerSettingsScreen extends ConsumerWidget {
 }
 
 class _CandleThemePicker extends StatelessWidget {
-  const _CandleThemePicker({required this.selected, required this.onSelect});
+  const _CandleThemePicker({
+    required this.selected,
+    required this.flameStyle,
+    required this.onSelect,
+  });
 
   final CandleThemeStyle selected;
+  final CandleAnimation flameStyle;
   final ValueChanged<CandleThemeStyle> onSelect;
 
   @override
@@ -361,15 +369,21 @@ class _CandleThemePicker extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: IgnorePointer(
-                    child: RealisticCandleTimer(
-                      remainingDuration: const Duration(minutes: 18),
-                      totalDuration: const Duration(minutes: 25),
-                      isRunning: false,
-                      isPaused: false,
-                      themeStyle: style,
-                      flameStyle: CandleAnimation.gentle,
-                      sessionType: SessionType.focus,
-                      size: 92,
+                    child: ExcludeSemantics(
+                      child: RealisticCandleTimer(
+                        remainingDuration: const Duration(
+                          minutes: 12,
+                          seconds: 30,
+                        ),
+                        totalDuration: const Duration(minutes: 25),
+                        isRunning: false,
+                        isPaused: false,
+                        themeStyle: style,
+                        flameStyle: flameStyle,
+                        sessionType: SessionType.focus,
+                        size: 92,
+                        preview: true,
+                      ),
                     ),
                   ),
                 ),
@@ -401,9 +415,16 @@ class _CandleThemePicker extends StatelessWidget {
 }
 
 class _HourglassThemePicker extends StatelessWidget {
-  const _HourglassThemePicker({required this.selected, required this.onSelect});
+  const _HourglassThemePicker({
+    required this.selected,
+    required this.sandColor,
+    required this.frameStyle,
+    required this.onSelect,
+  });
 
   final HourglassThemeStyle selected;
+  final HourglassSandColor sandColor;
+  final HourglassFrameStyle frameStyle;
   final ValueChanged<HourglassThemeStyle> onSelect;
 
   @override
@@ -458,13 +479,21 @@ class _HourglassThemePicker extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: IgnorePointer(
-                    child: RealisticHourglassTimer(
-                      remainingDuration: const Duration(minutes: 18),
-                      totalDuration: const Duration(minutes: 25),
-                      isRunning: false,
-                      themeStyle: style,
-                      sessionType: SessionType.focus,
-                      size: 92,
+                    child: ExcludeSemantics(
+                      child: RealisticHourglassTimer(
+                        remainingDuration: const Duration(
+                          minutes: 12,
+                          seconds: 30,
+                        ),
+                        totalDuration: const Duration(minutes: 25),
+                        isRunning: false,
+                        themeStyle: style,
+                        sandColor: sandColor,
+                        frameStyle: frameStyle,
+                        particlesEnabled: false,
+                        sessionType: SessionType.focus,
+                        size: 92,
+                      ),
                     ),
                   ),
                 ),

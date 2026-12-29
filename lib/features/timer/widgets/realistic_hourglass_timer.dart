@@ -4,12 +4,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focus/features/settings/domain/app_settings.dart';
+import 'package:focus/features/timer/domain/hourglass_geometry.dart';
 import 'package:focus/features/timer/domain/hourglass_theme.dart';
 import 'package:focus/features/timer/domain/timer_session.dart';
 import 'package:focus/features/timer/widgets/hourglass_painter.dart';
 
-/// A realistic hourglass timer whose sand grain population represents
-/// the remaining timer duration.
+/// A realistic hourglass timer whose glass silhouette, frame, glass materials
+/// and sand texture all come from the selected [HourglassTheme].
 class RealisticHourglassTimer extends StatefulWidget {
   const RealisticHourglassTimer({
     super.key,
@@ -17,11 +18,11 @@ class RealisticHourglassTimer extends StatefulWidget {
     required this.totalDuration,
     required this.isRunning,
     this.isPaused = false,
-    this.themeStyle = HourglassThemeStyle.classicHourglass,
+    this.themeStyle = HourglassThemeStyle.classicAmber,
     this.sessionType = SessionType.focus,
     this.size = 280,
-    this.sandColor = HourglassSandColor.golden,
-    this.frameStyle = HourglassFrameStyle.wood,
+    this.sandColor = HourglassSandColor.matchTheme,
+    this.frameStyle = HourglassFrameStyle.matchTheme,
     this.particlesEnabled = true,
     this.accentColor,
   });
@@ -46,6 +47,7 @@ class RealisticHourglassTimer extends StatefulWidget {
 class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
+  late HourglassTheme _theme;
   Duration _lastTick = Duration.zero;
   final List<FallingGrain> _pool = List<FallingGrain>.generate(
     140,
@@ -55,9 +57,18 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
   double _spawnCarry = 0;
   final ValueNotifier<int> _repaint = ValueNotifier<int>(0);
 
+  HourglassTheme _resolveTheme() {
+    return HourglassTheme.forStyle(widget.themeStyle).withOverrides(
+      sandColor: widget.sandColor,
+      frameStyle: widget.frameStyle,
+      accentColor: widget.accentColor,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _theme = _resolveTheme();
     _ticker = createTicker(_onTick);
     _syncTicker();
   }
@@ -65,15 +76,17 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
   @override
   void didUpdateWidget(covariant RealisticHourglassTimer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final oldTheme = HourglassTheme.forStyle(oldWidget.themeStyle)
+        .withOverrides(
+          sandColor: oldWidget.sandColor,
+          frameStyle: oldWidget.frameStyle,
+          accentColor: oldWidget.accentColor,
+        );
+    _theme = _resolveTheme();
     final wasRunning = oldWidget.isRunning && !oldWidget.isPaused;
     final nowRunning = widget.isRunning && !widget.isPaused;
-    // Reset/empty state: clear particles.
-    final becameIdle =
-        !widget.isRunning &&
-        !widget.isPaused &&
-        widget.remainingDuration == widget.totalDuration;
-    final completed = _isComplete;
-    if (completed ||
+    final becameIdle = !widget.isRunning && !widget.isPaused && _isComplete;
+    if (oldTheme != _theme ||
         becameIdle ||
         (oldWidget.totalDuration != widget.totalDuration &&
             widget.remainingDuration == widget.totalDuration)) {
@@ -81,10 +94,10 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
     }
     if (wasRunning != nowRunning ||
         oldWidget.remainingDuration != widget.remainingDuration ||
-        oldWidget.totalDuration != widget.totalDuration) {
+        oldWidget.totalDuration != widget.totalDuration ||
+        oldTheme != _theme) {
       _syncTicker();
     }
-    // When resuming, avoid a dt jump.
     if (!wasRunning && nowRunning) {
       _lastTick = Duration.zero;
     }
@@ -100,7 +113,6 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
     } else {
       if (_ticker.isActive) _ticker.stop();
       _lastTick = Duration.zero;
-      // still repaint once to show frozen state
       _repaint.value++;
     }
   }
@@ -128,6 +140,40 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
     _spawnCarry = 0;
   }
 
+  int _fallingColorIndex() {
+    final roll = _rng.nextDouble();
+    switch (_theme.sandTexture) {
+      case HourglassSandTexture.beachShell:
+        if (roll < 0.16) return 3;
+        if (roll < 0.32) return 0;
+        return roll < 0.52 ? 1 : 2;
+      case HourglassSandTexture.volcanicGlint:
+        if (roll < 0.12) return 4;
+        if (roll < 0.28) return 0;
+        if (roll < 0.72) return 1;
+        if (roll < 0.88) return 3;
+        return 2;
+      case HourglassSandTexture.fineShimmer:
+        if (roll < 0.15) return 4;
+        if (roll < 0.36) return 0;
+        return roll < 0.84 ? 1 : 2;
+      case HourglassSandTexture.royalPurple:
+        if (roll < 0.10) return 4;
+        if (roll < 0.30) return 0;
+        if (roll < 0.84) return 1;
+        return 2;
+      case HourglassSandTexture.coarseGrain:
+        if (roll < 0.12) return 3;
+        if (roll < 0.30) return 0;
+        return roll < 0.74 ? 1 : 2;
+      case HourglassSandTexture.fineGolden:
+        if (roll < 0.16) return 0;
+        if (roll < 0.52) return 1;
+        if (roll < 0.80) return 2;
+        return roll < 0.90 ? 4 : 0;
+    }
+  }
+
   void _onTick(Duration elapsed) {
     if (!mounted) return;
     if (_lastTick == Duration.zero) {
@@ -143,20 +189,19 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
     if (dt <= 0) return;
 
     final shouldRun = widget.isRunning && !widget.isPaused && !_isComplete;
-    final g = HourglassGeometry.of(widget.size);
+    final g = _theme.geometryFor(widget.size);
     final rawP = _progress;
-    final p = rawP * 0.82;
-    final startY = _upperSurfaceYFor(g.cx, g, p) + 1.5;
+    final startY = g.upperSurfaceY(g.cx, rawP) + 1.5;
+    final pile = g.pileMetrics(rawP);
 
     if (shouldRun && widget.particlesEnabled && rawP > 0.01 && rawP < 0.995) {
-      // spawn rate ~90 grains/sec
-      _spawnCarry += dt * 95;
+      final rate = 80 + _theme.grainDensity * 24;
+      _spawnCarry += dt * rate;
       while (_spawnCarry >= 1) {
         _spawnCarry -= 1;
         _spawnOne(g, startY);
       }
     } else if (!widget.particlesEnabled) {
-      // keep pool clear when disabled
       if (_pool.any((p) => p.active)) _clearParticles();
     }
 
@@ -165,14 +210,17 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
       if (!grain.active) continue;
       if (grain.settled) {
         grain.settleAge += dt;
-        // slide/tumble down slope then fade
-        final pileNow = _pileMetricsFor(g, p);
-        final targetY = _pileSurfaceYFor(grain.x, g, pileNow) - grain.radius;
+        final targetY = g.pileSurfaceY(grain.x, pile) - grain.radius;
         final dir = grain.x < g.cx ? -1.0 : 1.0;
         grain.vx += dir * 18 * dt;
         grain.vx *= 0.92;
         grain.x += grain.vx * dt;
         grain.y += (targetY - grain.y).clamp(-20.0, 20.0) * dt * 4;
+        grain.x = g.clampX(grain.x, grain.y, margin: grain.radius * 0.3);
+        grain.y = grain.y.clamp(
+          g.topY + grain.radius * 0.3,
+          g.botY - grain.radius * 0.3,
+        );
         grain.opacity -= dt * 0.8;
         if (grain.opacity <= 0.02 || grain.settleAge > 1.2) {
           grain.active = false;
@@ -186,42 +234,55 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
       grain.x += grain.vx * dt + math.sin(grain.y * 0.15 + grain.phase) * 0.05;
       grain.y += grain.vy * dt;
 
-      // slight sideways jitter increasing with fall distance
       final fallDist = (grain.y - startY).clamp(0.0, 400.0);
       grain.x +=
-          (math.sin(grain.phase * 6 + grain.y * 0.08) *
-          (0.15 + fallDist * 0.002));
+          math.sin(grain.phase * 6 + grain.y * 0.08) *
+          (0.15 + fallDist * 0.002);
 
-      // keep within neck/glass horizontally
-      final hw = g.halfWidthAt(grain.y) * 0.92;
-      if (grain.x < g.cx - hw) {
-        grain.x = g.cx - hw;
-        grain.vx = grain.vx.abs() * 0.2;
-      }
-      if (grain.x > g.cx + hw) {
-        grain.x = g.cx + hw;
-        grain.vx = -grain.vx.abs() * 0.2;
+      // Keep every falling grain strictly inside the theme's glass profile,
+      // including the narrow neck passage.
+      grain.y = grain.y.clamp(
+        g.topY + grain.radius * 0.35,
+        g.botY - grain.radius * 0.35,
+      );
+      final hw = g.halfWidthAt(grain.y) - grain.radius * 0.35;
+      if (hw <= 0.2) {
+        grain.x = g.cx;
+        if (grain.y > g.neckBottomY) {
+          grain.vx *= 0.5;
+        }
+      } else {
+        if (grain.x < g.cx - hw) {
+          grain.x = g.cx - hw;
+          grain.vx = grain.vx.abs() * 0.2;
+        } else if (grain.x > g.cx + hw) {
+          grain.x = g.cx + hw;
+          grain.vx = -grain.vx.abs() * 0.2;
+        }
       }
 
-      final pileNow = _pileMetricsFor(g, p);
-      final surfaceY = _pileSurfaceYFor(grain.x, g, pileNow) - grain.radius;
+      final surfaceY = g.pileSurfaceY(grain.x, pile) - grain.radius;
       if (grain.y >= surfaceY) {
-        grain.y = surfaceY;
-        // impact: small bounce then settle
+        grain.y = surfaceY.clamp(g.neckBottomY, g.botY);
+        grain.y = grain.y.clamp(
+          g.topY + grain.radius * 0.3,
+          g.botY - grain.radius * 0.3,
+        );
         if (grain.vy > 120 && _rng.nextDouble() < 0.45) {
           grain.vy = -grain.vy * 0.15;
           grain.vx = (grain.x < g.cx ? -1 : 1) * (10 + _rng.nextDouble() * 25);
           grain.y += grain.vy * dt;
+          grain.y = grain.y.clamp(g.topY, g.botY);
         } else {
           grain.settled = true;
           grain.settleAge = 0;
           grain.vx = (grain.x < g.cx ? -1 : 1) * (8 + _rng.nextDouble() * 18);
           grain.vy = 0;
         }
+        grain.x = g.clampX(grain.x, grain.y, margin: grain.radius * 0.25);
       }
     }
 
-    // when not running, let settling grains finish but don't spawn
     if (!shouldRun) {
       final anyMoving = _pool.any((p) => p.active);
       if (!anyMoving && _ticker.isActive) {
@@ -235,6 +296,7 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
 
   void _spawnOne(HourglassGeometry g, double startY) {
     final grain = _pool.firstWhere((p) => !p.active, orElse: () => _pool.first);
+    final scale = (widget.size / 280.0).clamp(0.42, 1.6);
     grain.active = true;
     grain.settled = false;
     grain.opacity = 1.0;
@@ -243,8 +305,8 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
     grain.y = startY + _rng.nextDouble() * 2;
     grain.vx = (_rng.nextDouble() * 2 - 1) * 6;
     grain.vy = 20 + _rng.nextDouble() * 30;
-    grain.radius = 0.6 + _rng.nextDouble() * 1.2;
-    grain.colorIndex = _rng.nextInt(3);
+    grain.radius = _theme.grainSize * scale * (0.55 + _rng.nextDouble() * 0.75);
+    grain.colorIndex = _fallingColorIndex();
     grain.phase = _rng.nextDouble() * math.pi * 2;
   }
 
@@ -259,18 +321,11 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
   @override
   Widget build(BuildContext context) {
     final progress = _progress;
-    final isRunning = widget.isRunning && !widget.isPaused && !_isComplete;
-    final baseTheme = HourglassThemeData.forStyle(widget.themeStyle);
-    final theme = baseTheme.withOverrides(
-      sandColor: widget.sandColor,
-      frameStyle: widget.frameStyle,
-      accent: widget.accentColor,
-    );
-
+    final activeRunning = widget.isRunning && !widget.isPaused && !_isComplete;
     final grains = generateHourglassGrains(
-      theme: theme,
+      theme: _theme,
       progress: progress,
-      isRunning: isRunning && widget.particlesEnabled,
+      isRunning: activeRunning && widget.particlesEnabled,
       flowT: (_ticker.isActive ? (_lastTick.inMilliseconds / 1000.0) : 0.0),
       size: widget.size,
     );
@@ -282,51 +337,55 @@ class _RealisticHourglassTimerState extends State<RealisticHourglassTimer>
         child: SizedBox(
           width: widget.size,
           height: widget.size * 1.28,
-          child: CustomPaint(
-            painter: HourglassParticlePainter(
-              theme: theme,
-              grains: grains,
-              progress: progress,
-              isRunning: isRunning,
-              flowT: 0,
-              fallingGrains: widget.particlesEnabled
-                  ? _pool
-                  : const <FallingGrain>[],
-              repaint: _repaint,
-            ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              // Static backdrop: ambient light, contact shadow, rear frame.
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: HourglassBackdropPainter(theme: _theme),
+                  isComplex: true,
+                  willChange: false,
+                ),
+              ),
+              // Bulk sand and static grains change only with timer progress.
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: HourglassSandPainter(
+                    theme: _theme,
+                    grains: grains,
+                    progress: progress,
+                  ),
+                  isComplex: true,
+                  willChange: false,
+                ),
+              ),
+              // Only the moving/falling stream repaints every animation frame.
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: HourglassFallingGrainsPainter(
+                    theme: _theme,
+                    fallingGrains: widget.particlesEnabled
+                        ? _pool
+                        : const <FallingGrain>[],
+                    repaint: _repaint,
+                  ),
+                  isComplex: false,
+                  willChange: true,
+                ),
+              ),
+              // Static front layer: glass tint, thickness, reflections, frame.
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: HourglassFrontPainter(theme: _theme),
+                  isComplex: true,
+                  willChange: false,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-}
-
-// Local helpers mirroring painter geometry for simulation.
-class _PileMetricsSim {
-  const _PileMetricsSim({required this.peakY, required this.slope});
-  final double peakY;
-  final double slope;
-}
-
-_PileMetricsSim _pileMetricsFor(HourglassGeometry g, double p) {
-  final slope = math.tan(33 * math.pi / 180);
-  final maxDepth = (g.botY - g.midY - 10) * (1 - p);
-  final peakY = g.botY - maxDepth;
-  return _PileMetricsSim(peakY: peakY, slope: slope);
-}
-
-double _upperSurfaceYFor(double x, HourglassGeometry g, double p) {
-  final base = g.midY - 4 - (g.midY - g.topY - 10) * p;
-  final drain = (1 - p).clamp(0.0, 1.0);
-  final funnelDepth = g.height * 0.055 * drain * (0.25 + 0.75 * p);
-  final dx = (x - g.cx).abs();
-  final width = g.bulbW * 0.75;
-  final t = (dx / width).clamp(0.0, 1.0);
-  final funnel = funnelDepth * math.pow(1 - t, 2.2).toDouble();
-  return (base + funnel).clamp(g.topY, g.midY - 1);
-}
-
-double _pileSurfaceYFor(double x, HourglassGeometry g, _PileMetricsSim pile) {
-  final dx = (x - g.cx).abs();
-  return math.max(pile.peakY, pile.peakY + dx * pile.slope);
 }

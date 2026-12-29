@@ -5,12 +5,13 @@ import 'package:sqflite/sqflite.dart';
 abstract final class DatabaseMigrations {
   static const String databaseName = 'candle_focus.db';
   static const int latestVersion = currentVersion;
-  static const int currentVersion = 2;
+  static const int currentVersion = 3;
 
   static final List<Future<void> Function(DatabaseExecutor db)> migrations =
       <Future<void> Function(DatabaseExecutor db)>[
         _createInitialSchema,
         _addSessionMetadata,
+        _refreshHourglassThemeDefaults,
       ];
 
   static Future<void> onCreate(DatabaseExecutor db, int version) =>
@@ -128,6 +129,44 @@ abstract final class DatabaseMigrations {
     if (!names.contains('manually_adjusted')) {
       await db.execute(
         'ALTER TABLE timer_sessions ADD COLUMN manually_adjusted INTEGER NOT NULL DEFAULT 0',
+      );
+    }
+  }
+
+  /// Version 3 retires the legacy forced default overrides that made every
+  /// hourglass theme render with the same wood frame and golden sand, and maps
+  /// old theme ids onto the redesigned six-theme set.
+  static Future<void> _refreshHourglassThemeDefaults(
+    DatabaseExecutor db,
+  ) async {
+    await db.update(
+      'app_settings',
+      <String, Object?>{'setting_value': 'matchTheme'},
+      where: 'setting_key = ? AND setting_value = ?',
+      whereArgs: <Object?>['hourglass_sand_color', 'golden'],
+    );
+    await db.update(
+      'app_settings',
+      <String, Object?>{'setting_value': 'matchTheme'},
+      where: 'setting_key = ? AND setting_value = ?',
+      whereArgs: <Object?>['hourglass_frame_style', 'wood'],
+    );
+    const legacyThemeMap = <String, String>{
+      'classicHourglass': 'classicAmber',
+      'goldenHourglass': 'classicAmber',
+      'vintageHourglass': 'classicAmber',
+      'minimalistHourglass': 'ocean',
+      'oceanBlueHourglass': 'ocean',
+      'woodenRusticHourglass': 'forest',
+      'roseGoldHourglass': 'rose',
+      'obsidianHourglass': 'obsidian',
+    };
+    for (final entry in legacyThemeMap.entries) {
+      await db.update(
+        'app_settings',
+        <String, Object?>{'setting_value': entry.value},
+        where: 'setting_key = ? AND setting_value = ?',
+        whereArgs: <Object?>['hourglass_theme', entry.key],
       );
     }
   }

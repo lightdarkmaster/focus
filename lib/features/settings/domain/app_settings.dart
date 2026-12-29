@@ -113,11 +113,13 @@ extension HourglassSandColorX on HourglassSandColor {
   }
 }
 
-enum HourglassFrameStyle { wood, metal, minimal }
+enum HourglassFrameStyle { matchTheme, wood, metal, minimal }
 
 extension HourglassFrameStyleX on HourglassFrameStyle {
   String get label {
     switch (this) {
+      case HourglassFrameStyle.matchTheme:
+        return 'Match Theme';
       case HourglassFrameStyle.wood:
         return 'Wood';
       case HourglassFrameStyle.metal:
@@ -128,25 +130,9 @@ extension HourglassFrameStyleX on HourglassFrameStyle {
   }
 }
 
-enum CandleThemeStyle {
-  classicIvory,
-  goldenAmber,
-  midnightBlack,
-  lavender,
-  rose,
-  forestGreen,
-}
+enum CandleThemeStyle { classic, ocean, forest, rose, obsidian, royal }
 
-enum HourglassThemeStyle {
-  classicHourglass,
-  goldenHourglass,
-  vintageHourglass,
-  minimalistHourglass,
-  obsidianHourglass,
-  roseGoldHourglass,
-  oceanBlueHourglass,
-  woodenRusticHourglass,
-}
+enum HourglassThemeStyle { classicAmber, ocean, forest, rose, obsidian, royal }
 
 extension StartOfWeekX on StartOfWeek {
   int get weekday {
@@ -188,80 +174,123 @@ extension CandleAnimationX on CandleAnimation {
 extension CandleThemeStyleX on CandleThemeStyle {
   String get label {
     switch (this) {
-      case CandleThemeStyle.classicIvory:
-        return 'Classic Ivory';
-      case CandleThemeStyle.goldenAmber:
-        return 'Golden Amber';
-      case CandleThemeStyle.midnightBlack:
-        return 'Midnight Black';
-      case CandleThemeStyle.lavender:
-        return 'Lavender';
+      case CandleThemeStyle.classic:
+        return 'Classic';
+      case CandleThemeStyle.ocean:
+        return 'Ocean';
+      case CandleThemeStyle.forest:
+        return 'Forest';
       case CandleThemeStyle.rose:
         return 'Rose';
-      case CandleThemeStyle.forestGreen:
-        return 'Forest Green';
+      case CandleThemeStyle.obsidian:
+        return 'Obsidian';
+      case CandleThemeStyle.royal:
+        return 'Royal';
     }
   }
 
   String get description {
     switch (this) {
-      case CandleThemeStyle.classicIvory:
-        return 'Soft ivory wax, warm amber glow';
-      case CandleThemeStyle.goldenAmber:
-        return 'Honeyed wax and rich golden light';
-      case CandleThemeStyle.midnightBlack:
-        return 'Deep charcoal wax with a silver-gold flame';
-      case CandleThemeStyle.lavender:
-        return 'Calm lilac wax with a gentle violet halo';
+      case CandleThemeStyle.classic:
+        return 'Tall ivory taper in a brass holder with a warm teardrop flame.';
+      case CandleThemeStyle.ocean:
+        return 'Wide pale blue pillar with wavy rim on a slate dish with shells.';
+      case CandleThemeStyle.forest:
+        return 'Green soy candle in an amber jar with its wooden lid beside it.';
       case CandleThemeStyle.rose:
-        return 'Blush wax with a soft rosy atmosphere';
-      case CandleThemeStyle.forestGreen:
-        return 'Mossy wax with a warm woodland glow';
+        return 'Layered rose-shaped pink candle on a porcelain saucer.';
+      case CandleThemeStyle.obsidian:
+        return 'Black hexagonal column with gold rim on a marble block.';
+      case CandleThemeStyle.royal:
+        return 'Three purple candles of different heights on a silver candelabrum.';
     }
+  }
+}
+
+CandleThemeStyle _parseCandleTheme(String? raw) {
+  switch (raw) {
+    case 'classic':
+    case 'classicIvory':
+    case 'goldenAmber':
+      return CandleThemeStyle.classic;
+    case 'ocean':
+      return CandleThemeStyle.ocean;
+    case 'forest':
+    case 'forestGreen':
+      return CandleThemeStyle.forest;
+    case 'rose':
+      return CandleThemeStyle.rose;
+    case 'obsidian':
+    case 'midnightBlack':
+      return CandleThemeStyle.obsidian;
+    case 'royal':
+    case 'lavender':
+      return CandleThemeStyle.royal;
+    default:
+      return CandleThemeStyle.classic;
   }
 }
 
 extension HourglassThemeStyleX on HourglassThemeStyle {
   String get label {
     switch (this) {
-      case HourglassThemeStyle.classicHourglass:
-        return 'Classic';
-      case HourglassThemeStyle.goldenHourglass:
-        return 'Luxury Golden';
-      case HourglassThemeStyle.vintageHourglass:
-        return 'Vintage';
-      case HourglassThemeStyle.minimalistHourglass:
-        return 'Minimalist';
-      case HourglassThemeStyle.obsidianHourglass:
-        return 'Black Obsidian';
-      case HourglassThemeStyle.roseGoldHourglass:
-        return 'Rose Gold';
-      case HourglassThemeStyle.oceanBlueHourglass:
-        return 'Ocean Blue';
-      case HourglassThemeStyle.woodenRusticHourglass:
-        return 'Wooden Rustic';
+      case HourglassThemeStyle.classicAmber:
+        return 'Classic Amber';
+      case HourglassThemeStyle.ocean:
+        return 'Ocean';
+      case HourglassThemeStyle.forest:
+        return 'Forest';
+      case HourglassThemeStyle.rose:
+        return 'Rose';
+      case HourglassThemeStyle.obsidian:
+        return 'Obsidian';
+      case HourglassThemeStyle.royal:
+        return 'Royal';
     }
   }
 
   String get description {
     switch (this) {
-      case HourglassThemeStyle.classicHourglass:
-        return 'Traditional glass with natural sand';
-      case HourglassThemeStyle.goldenHourglass:
-        return 'Premium gold frame with golden sand';
-      case HourglassThemeStyle.vintageHourglass:
-        return 'Antique wooden frame and aged glass';
-      case HourglassThemeStyle.minimalistHourglass:
-        return 'Clean geometric silhouette';
-      case HourglassThemeStyle.obsidianHourglass:
-        return 'Dark metallic frame with charcoal sand';
-      case HourglassThemeStyle.roseGoldHourglass:
-        return 'Rose gold frame with soft pink sand';
-      case HourglassThemeStyle.oceanBlueHourglass:
-        return 'Blue metallic frame with turquoise sand';
-      case HourglassThemeStyle.woodenRusticHourglass:
-        return 'Natural wood with warm beige sand';
+      case HourglassThemeStyle.classicAmber:
+        return 'Turned walnut, clear rounded glass and fine golden sand.';
+      case HourglassThemeStyle.ocean:
+        return 'Brushed silver rods, pale blue teardrop glass and shell sand.';
+      case HourglassThemeStyle.forest:
+        return 'Rope-bound bamboo, short wide bulbs and coarse moss sand.';
+      case HourglassThemeStyle.rose:
+        return 'Curved rose gold arms, blush glass and shimmering pink sand.';
+      case HourglassThemeStyle.obsidian:
+        return 'Gold-edged black metal, straight smoky bulbs and dark sand.';
+      case HourglassThemeStyle.royal:
+        return 'Carved brass columns, stepped marble bases and purple sand.';
     }
+  }
+}
+
+HourglassThemeStyle _parseHourglassTheme(String? raw) {
+  switch (raw) {
+    case 'classicAmber':
+    case 'classicHourglass':
+    case 'goldenHourglass':
+    case 'vintageHourglass':
+      return HourglassThemeStyle.classicAmber;
+    case 'ocean':
+    case 'minimalistHourglass':
+    case 'oceanBlueHourglass':
+      return HourglassThemeStyle.ocean;
+    case 'forest':
+    case 'woodenRusticHourglass':
+      return HourglassThemeStyle.forest;
+    case 'rose':
+    case 'roseGoldHourglass':
+      return HourglassThemeStyle.rose;
+    case 'obsidian':
+    case 'obsidianHourglass':
+      return HourglassThemeStyle.obsidian;
+    case 'royal':
+      return HourglassThemeStyle.royal;
+    default:
+      return HourglassThemeStyle.classicAmber;
   }
 }
 
@@ -297,15 +326,15 @@ class AppSettings {
     this.completionNotifications = true,
     this.dailyGoalNotifications = true,
     this.candleAnimation = CandleAnimation.gentle,
-    this.candleTheme = CandleThemeStyle.classicIvory,
+    this.candleTheme = CandleThemeStyle.classic,
     this.timerVisualStyle = TimerVisualStyle.candle,
-    this.hourglassTheme = HourglassThemeStyle.classicHourglass,
+    this.hourglassTheme = HourglassThemeStyle.classicAmber,
     this.colorTheme = AppColorTheme.candleAmber,
     this.customAccentColorValue,
     this.fontFamily = AppFontFamily.system,
     this.textScale = AppTextScale.medium,
-    this.hourglassSandColor = HourglassSandColor.golden,
-    this.hourglassFrameStyle = HourglassFrameStyle.wood,
+    this.hourglassSandColor = HourglassSandColor.matchTheme,
+    this.hourglassFrameStyle = HourglassFrameStyle.matchTheme,
     this.hourglassParticlesEnabled = true,
     this.keepScreenOn = false,
     this.focusCycleCount = 0,
@@ -552,17 +581,13 @@ class AppSettings {
         (e) => e.name == values[AppConstants.keyCandleAnimation],
         orElse: () => CandleAnimation.gentle,
       ),
-      candleTheme: CandleThemeStyle.values.firstWhere(
-        (e) => e.name == values[AppConstants.keyCandleTheme],
-        orElse: () => CandleThemeStyle.classicIvory,
-      ),
+      candleTheme: _parseCandleTheme(values[AppConstants.keyCandleTheme]),
       timerVisualStyle: TimerVisualStyle.values.firstWhere(
         (e) => e.name == values[AppConstants.keyTimerVisualStyle],
         orElse: () => TimerVisualStyle.candle,
       ),
-      hourglassTheme: HourglassThemeStyle.values.firstWhere(
-        (e) => e.name == values[AppConstants.keyHourglassTheme],
-        orElse: () => HourglassThemeStyle.classicHourglass,
+      hourglassTheme: _parseHourglassTheme(
+        values[AppConstants.keyHourglassTheme],
       ),
       colorTheme: AppColorTheme.values.firstWhere(
         (e) => e.name == values[AppConstants.keyColorTheme],
@@ -581,11 +606,11 @@ class AppSettings {
       ),
       hourglassSandColor: HourglassSandColor.values.firstWhere(
         (e) => e.name == values[AppConstants.keyHourglassSandColor],
-        orElse: () => HourglassSandColor.golden,
+        orElse: () => HourglassSandColor.matchTheme,
       ),
       hourglassFrameStyle: HourglassFrameStyle.values.firstWhere(
         (e) => e.name == values[AppConstants.keyHourglassFrameStyle],
-        orElse: () => HourglassFrameStyle.wood,
+        orElse: () => HourglassFrameStyle.matchTheme,
       ),
       hourglassParticlesEnabled: boolValue(
         AppConstants.keyHourglassParticles,
