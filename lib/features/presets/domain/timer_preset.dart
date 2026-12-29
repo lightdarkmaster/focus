@@ -28,7 +28,8 @@ class TimerPreset {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  String get summary => '$focusDuration / $shortBreakDuration / $longBreakDuration';
+  String get summary =>
+      '$focusDuration / $shortBreakDuration / $longBreakDuration';
 
   TimerPreset copyWith({
     String? id,
@@ -80,36 +81,44 @@ class TimerPreset {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'name': name,
-        'focus_duration': focusDuration,
-        'short_break_duration': shortBreakDuration,
-        'long_break_duration': longBreakDuration,
-        'long_break_interval': longBreakInterval,
-        'is_default': isDefault ? 1 : 0,
-        'is_system': isSystem ? 1 : 0,
-        'created_at': DateUtilsX.utcIso(createdAt),
-        'updated_at': DateUtilsX.utcIso(updatedAt),
-      };
+    'id': id,
+    'name': name,
+    'focus_duration': focusDuration,
+    'short_break_duration': shortBreakDuration,
+    'long_break_duration': longBreakDuration,
+    'long_break_interval': longBreakInterval,
+    'is_default': isDefault ? 1 : 0,
+    'is_system': isSystem ? 1 : 0,
+    'created_at': DateUtilsX.utcIso(createdAt),
+    'updated_at': DateUtilsX.utcIso(updatedAt),
+  };
 
   factory TimerPreset.fromMap(Map<String, Object?> map) {
     return TimerPreset(
       id: map['id'] as String? ?? '',
       name: map['name'] as String? ?? 'Custom',
-      focusDuration: (map['focus_duration'] as num?)?.toInt() ??
+      focusDuration:
+          (map['focus_duration'] as num?)?.toInt() ??
           AppConstants.defaultFocusMinutes,
-      shortBreakDuration: (map['short_break_duration'] as num?)?.toInt() ??
+      shortBreakDuration:
+          (map['short_break_duration'] as num?)?.toInt() ??
           AppConstants.defaultShortBreakMinutes,
-      longBreakDuration: (map['long_break_duration'] as num?)?.toInt() ??
+      longBreakDuration:
+          (map['long_break_duration'] as num?)?.toInt() ??
           AppConstants.defaultLongBreakMinutes,
-      longBreakInterval: (map['long_break_interval'] as num?)?.toInt() ??
+      longBreakInterval:
+          (map['long_break_interval'] as num?)?.toInt() ??
           AppConstants.defaultLongBreakInterval,
       isDefault: (map['is_default'] as num?)?.toInt() == 1,
       isSystem: (map['is_system'] as num?)?.toInt() == 1,
       createdAt: DateUtilsX.parseUtc(
-          map['created_at'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['created_at'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
       updatedAt: DateUtilsX.parseUtc(
-          map['updated_at'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['updated_at'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
     );
   }
 

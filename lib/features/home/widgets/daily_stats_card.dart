@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +22,11 @@ class DailyStatsCard extends ConsumerWidget {
         : DurationUtilsX.percentage(totals.today, goalSeconds);
 
     final items = <(IconData, String, String)>[
-      (LucideIcons.flame, 'Focus today', DurationUtilsX.compact(totals?.today ?? 0)),
+      (
+        LucideIcons.flame,
+        'Focus today',
+        DurationUtilsX.compact(totals?.today ?? 0),
+      ),
       (LucideIcons.checkCircle2, 'Sessions', '${totals?.todayCompleted ?? 0}'),
       (LucideIcons.target, 'Daily goal', DurationUtilsX.compact(goalSeconds)),
       (LucideIcons.crown, 'Streak', '${stats?.currentStreak ?? 0} days'),

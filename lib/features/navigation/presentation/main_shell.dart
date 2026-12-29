@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,8 +55,13 @@ class _MainShellState extends ConsumerState<MainShell> {
     final bottomInset = media.padding.bottom;
     final keyboardOpen = media.viewInsets.bottom > 0;
     const navHeight = 72.0;
-    final navBottom = ((bottomInset > 0 ? bottomInset - 4 : 12).clamp(10.0, 28.0)).toDouble();
-    final contentBottomPadding = keyboardOpen ? 0.0 : navHeight + navBottom + 24;
+    final navBottom = ((bottomInset > 0 ? bottomInset - 4 : 12).clamp(
+      10.0,
+      28.0,
+    )).toDouble();
+    final contentBottomPadding = keyboardOpen
+        ? 0.0
+        : navHeight + navBottom + 24;
 
     const items = <_NavItemData>[
       _NavItemData(LucideIcons.home, LucideIcons.flame, 'Home'),
@@ -82,7 +87,10 @@ class _MainShellState extends ConsumerState<MainShell> {
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
                 child: SlideTransition(
-                  position: Tween<Offset>(begin: const Offset(0.01, 0), end: Offset.zero).animate(animation),
+                  position: Tween<Offset>(
+                    begin: const Offset(0.01, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
                   child: child,
                 ),
               ),
@@ -197,25 +205,25 @@ class _GlassBottomNav extends StatelessWidget {
             ],
           ),
           child: Row(
-                children: List<Widget>.generate(items.length, (i) {
-                  final item = items[i];
-                  final selected = i == index;
-                  return Expanded(
-                    child: _GlassNavItem(
-                      icon: item.icon,
-                      selectedIcon: item.selectedIcon,
-                      label: item.label,
-                      selected: selected,
-                      primary: primary,
-                      muted: muted,
-                      onTap: () => onSelect(i),
-                    ),
-                  );
-                }),
-              ),
-            ),
+            children: List<Widget>.generate(items.length, (i) {
+              final item = items[i];
+              final selected = i == index;
+              return Expanded(
+                child: _GlassNavItem(
+                  icon: item.icon,
+                  selectedIcon: item.selectedIcon,
+                  label: item.label,
+                  selected: selected,
+                  primary: primary,
+                  muted: muted,
+                  onTap: () => onSelect(i),
+                ),
+              );
+            }),
           ),
-        );
+        ),
+      ),
+    );
   }
 }
 
@@ -304,7 +312,11 @@ class _GlassNavItem extends StatelessWidget {
 }
 
 class _GlassFab extends StatelessWidget {
-  const _GlassFab({required this.onPressed, required this.icon, required this.label});
+  const _GlassFab({
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+  });
   final VoidCallback onPressed;
   final IconData icon;
   final String label;
@@ -335,7 +347,10 @@ class _GlassFab extends StatelessWidget {
                     primary.withValues(alpha: isDark ? 0.65 : 0.75),
                   ],
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: isDark ? 0.18 : 0.45), width: 1),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: isDark ? 0.18 : 0.45),
+                  width: 1,
+                ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: primary.withValues(alpha: 0.35),
@@ -344,7 +359,11 @@ class _GlassFab extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(icon, color: isDark ? AppColors.darkBackground : Colors.white, size: 24),
+              child: Icon(
+                icon,
+                color: isDark ? AppColors.darkBackground : Colors.white,
+                size: 24,
+              ),
             ),
           ),
         ),

@@ -20,7 +20,9 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final sharedPreferencesProvider = FutureProvider<SharedPreferences>((ref) async {
+final sharedPreferencesProvider = FutureProvider<SharedPreferences>((
+  ref,
+) async {
   return SharedPreferences.getInstance();
 });
 
@@ -33,35 +35,44 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
 
 /// Recreates the repository once SharedPreferences finishes loading so the
 /// onboarding flag is read from the injected instance.
-final onboardingRepositoryProvider = FutureProvider<SettingsRepository>((ref) async {
+final onboardingRepositoryProvider = FutureProvider<SettingsRepository>((
+  ref,
+) async {
   return SettingsRepository(
     ref.watch(appDatabaseProvider),
     prefs: await ref.watch(sharedPreferencesProvider.future),
   );
 });
 
-final presetsRepositoryProvider = Provider<PresetsRepository>((ref) =>
-    PresetsRepository(ref.watch(appDatabaseProvider)));
+final presetsRepositoryProvider = Provider<PresetsRepository>(
+  (ref) => PresetsRepository(ref.watch(appDatabaseProvider)),
+);
 
-final notesRepositoryProvider = Provider<NotesRepository>((ref) =>
-    NotesRepository(ref.watch(appDatabaseProvider)));
+final notesRepositoryProvider = Provider<NotesRepository>(
+  (ref) => NotesRepository(ref.watch(appDatabaseProvider)),
+);
 
-final sessionRepositoryProvider = Provider<TimerSessionRepository>((ref) =>
-    TimerSessionRepository(ref.watch(appDatabaseProvider)));
+final sessionRepositoryProvider = Provider<TimerSessionRepository>(
+  (ref) => TimerSessionRepository(ref.watch(appDatabaseProvider)),
+);
 
-final activeTimerRepositoryProvider = Provider<ActiveTimerRepository>((ref) =>
-    ActiveTimerRepository(ref.watch(appDatabaseProvider)));
+final activeTimerRepositoryProvider = Provider<ActiveTimerRepository>(
+  (ref) => ActiveTimerRepository(ref.watch(appDatabaseProvider)),
+);
 
 final notificationServiceProvider = Provider<NotificationService>(
-    (ref) => NotificationService());
+  (ref) => NotificationService(),
+);
 
-final exportServiceProvider = Provider<ExportService>((ref) => ExportService(
-      ref.watch(appDatabaseProvider),
-      deps: ExportServiceDeps(
-        notesRepository: ref.watch(notesRepositoryProvider),
-        sessionRepository: ref.watch(sessionRepositoryProvider),
-      ),
-    ));
+final exportServiceProvider = Provider<ExportService>(
+  (ref) => ExportService(
+    ref.watch(appDatabaseProvider),
+    deps: ExportServiceDeps(
+      notesRepository: ref.watch(notesRepositoryProvider),
+      sessionRepository: ref.watch(sessionRepositoryProvider),
+    ),
+  ),
+);
 
 /// Application settings state, persisted in SQLite and SharedPreferences.
 class AppSettingsNotifier extends Notifier<AppSettings> {
@@ -88,13 +99,15 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   }
 
   Future<void> applyPreset(TimerPreset preset) async {
-    await patch((current) => current.copyWith(
-          defaultPresetId: preset.id,
-          focusDurationMinutes: preset.focusDuration,
-          shortBreakDurationMinutes: preset.shortBreakDuration,
-          longBreakDurationMinutes: preset.longBreakDuration,
-          longBreakInterval: preset.longBreakInterval,
-        ));
+    await patch(
+      (current) => current.copyWith(
+        defaultPresetId: preset.id,
+        focusDurationMinutes: preset.focusDuration,
+        shortBreakDurationMinutes: preset.shortBreakDuration,
+        longBreakDurationMinutes: preset.longBreakDuration,
+        longBreakInterval: preset.longBreakInterval,
+      ),
+    );
     await ref.read(presetsRepositoryProvider).setDefault(preset.id);
     ref.invalidate(presetsListProvider);
   }
@@ -104,18 +117,21 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
     required int dailyGoalMinutes,
   }) async {
     final current = state;
-    await patch((_) => current.copyWith(
-          focusDurationMinutes: focusMinutes,
-          dailyFocusGoalSeconds: dailyGoalMinutes * 60,
-        ));
+    await patch(
+      (_) => current.copyWith(
+        focusDurationMinutes: focusMinutes,
+        dailyFocusGoalSeconds: dailyGoalMinutes * 60,
+      ),
+    );
     final repo = await ref.read(onboardingRepositoryProvider.future);
     await repo.completeOnboarding();
     ref.invalidate(onboardingCompletedProvider);
   }
 }
 
-final appSettingsProvider =
-    NotifierProvider<AppSettingsNotifier, AppSettings>(AppSettingsNotifier.new);
+final appSettingsProvider = NotifierProvider<AppSettingsNotifier, AppSettings>(
+  AppSettingsNotifier.new,
+);
 
 final onboardingCompletedProvider = FutureProvider<bool>((ref) async {
   final repo = await ref.read(onboardingRepositoryProvider.future);

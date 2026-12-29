@@ -36,8 +36,7 @@ class TimerUiState {
   double get progress => snapshot?.progress ?? 0;
   bool get isRunning => active?.isRunning ?? false;
   bool get hasActive => active != null;
-  SessionType get sessionType =>
-      active?.sessionType ?? SessionType.focus;
+  SessionType get sessionType => active?.sessionType ?? SessionType.focus;
 
   TimerUiState copyWith({
     ActiveTimerState? active,
@@ -53,8 +52,9 @@ class TimerUiState {
     return TimerUiState(
       active: clearActive ? null : (active ?? this.active),
       snapshot: clearSnapshot ? null : (snapshot ?? this.snapshot),
-      lastCompleted:
-          clearLastCompleted ? null : (lastCompleted ?? this.lastCompleted),
+      lastCompleted: clearLastCompleted
+          ? null
+          : (lastCompleted ?? this.lastCompleted),
       initializing: initializing ?? this.initializing,
       error: clearError ? null : (error ?? this.error),
     );
@@ -124,7 +124,9 @@ class TimerController extends Notifier<TimerUiState> {
       if (snap.isComplete) {
         // The timer reached zero while the app was closed or backgrounded.
         // Finalize exactly once using the persisted session ID.
-        await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
+        await _notifications.cancel(
+          AppConstants.sessionCompletionNotificationId,
+        );
         await _finish(restored, now, SessionStatus.completed);
         _initialized = true;
         return;
@@ -370,9 +372,9 @@ class TimerController extends Notifier<TimerUiState> {
 
     var settings = _settings;
     if (finalStatus == SessionStatus.completed && active.sessionType.isFocus) {
-      settings = await ref.read(appSettingsProvider.notifier).patch(
-            (s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1),
-          );
+      settings = await ref
+          .read(appSettingsProvider.notifier)
+          .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
     }
 
     state = state.copyWith(
@@ -425,9 +427,9 @@ class TimerController extends Notifier<TimerUiState> {
         sound: settings.soundEffects,
         vibration: settings.vibration,
       );
-      await ref.read(appSettingsProvider.notifier).patch(
-            (s) => s.copyWith(goalNotifiedOn: todayKey),
-          );
+      await ref
+          .read(appSettingsProvider.notifier)
+          .patch((s) => s.copyWith(goalNotifiedOn: todayKey));
     }
   }
 
@@ -466,7 +468,7 @@ class TimerController extends Notifier<TimerUiState> {
     if (current.isFocus) {
       final shouldLongBreak =
           (settings.focusCycleCount % settings.longBreakInterval) == 0 &&
-              settings.focusCycleCount > 0;
+          settings.focusCycleCount > 0;
       return shouldLongBreak ? SessionType.longBreak : SessionType.shortBreak;
     }
     return SessionType.focus;
@@ -485,5 +487,6 @@ class TimerController extends Notifier<TimerUiState> {
   }
 }
 
-final timerControllerProvider =
-    NotifierProvider<TimerController, TimerUiState>(TimerController.new);
+final timerControllerProvider = NotifierProvider<TimerController, TimerUiState>(
+  TimerController.new,
+);

@@ -27,7 +27,9 @@ abstract final class TimerEngine {
         ? now.difference(state.segmentStartedAt).inSeconds.clamp(0, 1 << 30)
         : 0;
     final elapsed = state.accumulatedElapsedSeconds + currentSegmentSeconds;
-    final clampedElapsed = elapsed < 0 ? 0 : (elapsed > planned ? planned : elapsed);
+    final clampedElapsed = elapsed < 0
+        ? 0
+        : (elapsed > planned ? planned : elapsed);
     final remaining = planned - clampedElapsed;
     final expectedCompletion = state.isRunning
         ? state.segmentStartedAt.add(
@@ -85,8 +87,8 @@ abstract final class TimerEngine {
     final completed = isCompleted
         ? state.plannedDuration
         : (snap.elapsedSeconds < state.plannedDuration
-            ? snap.elapsedSeconds
-            : state.plannedDuration);
+              ? snap.elapsedSeconds
+              : state.plannedDuration);
     final created = createdAt ?? state.startTime;
     return TimerSession(
       id: state.sessionId,
@@ -98,8 +100,9 @@ abstract final class TimerEngine {
       actualDuration: snap.elapsedSeconds,
       completedDuration: completed,
       status: finalStatus,
-      completionPercentage:
-          isCompleted ? 100.0 : DurationPercentage.of(completed, state.plannedDuration),
+      completionPercentage: isCompleted
+          ? 100.0
+          : DurationPercentage.of(completed, state.plannedDuration),
       noteId: noteId,
       manuallyAdjusted: manuallyAdjusted,
       createdAt: created.toUtc(),

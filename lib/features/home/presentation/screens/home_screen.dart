@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +30,7 @@ class HomeScreen extends ConsumerWidget {
         .firstOrNull;
     final recent =
         ref.watch(allSessionsProvider).value?.take(3).toList() ??
-            const <TimerSession>[];
+        const <TimerSession>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -67,12 +67,18 @@ class HomeScreen extends ConsumerWidget {
                         onTap: () => context.push('/presets'),
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              Icon(LucideIcons.slidersHorizontal,
-                                  size: 15, color: theme.colorScheme.primary),
+                              Icon(
+                                LucideIcons.slidersHorizontal,
+                                size: 15,
+                                color: theme.colorScheme.primary,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 defaultPreset?.name ?? 'Focus',
@@ -170,7 +176,11 @@ class _QuickActions extends StatelessWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(item.$1, size: 18, color: theme.colorScheme.primary),
+                child: Icon(
+                  item.$1,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -215,14 +225,13 @@ class _RecentSessionTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(session.sessionType.shortLabel,
-                      style: theme.textTheme.titleSmall),
+                  Text(
+                    session.sessionType.shortLabel,
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 2),
                   Text(
-                    '${DateUtilsX.relativeDayLabel(
-                      DateUtilsX.dateKey(session.localStart!),
-                      DateTime.now(),
-                    )} · ${DateUtilsX.formatTime(session.localStart!)}',
+                    '${DateUtilsX.relativeDayLabel(DateUtilsX.dateKey(session.localStart!), DateTime.now())} · ${DateUtilsX.formatTime(session.localStart!)}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -242,4 +251,3 @@ class _RecentSessionTile extends ConsumerWidget {
     );
   }
 }
-

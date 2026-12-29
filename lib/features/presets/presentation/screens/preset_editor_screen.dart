@@ -18,8 +18,7 @@ class PresetEditorScreen extends ConsumerStatefulWidget {
   final String? presetId;
 
   @override
-  ConsumerState<PresetEditorScreen> createState() =>
-      _PresetEditorScreenState();
+  ConsumerState<PresetEditorScreen> createState() => _PresetEditorScreenState();
 }
 
 class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
@@ -66,10 +65,10 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
     final existing = widget.presetId == null
         ? null
         : ref
-            .read(presetsNotifierProvider)
-            .presets
-            .where((p) => p.id == widget.presetId)
-            .firstOrNull;
+              .read(presetsNotifierProvider)
+              .presets
+              .where((p) => p.id == widget.presetId)
+              .firstOrNull;
     return TimerPreset(
       id: existing?.id ?? const Uuid().v4(),
       name: _nameController.text.trim(),
@@ -186,8 +185,9 @@ class _PresetEditorScreenState extends ConsumerState<PresetEditorScreen> {
                   const SizedBox(height: 14),
                   Text(
                     _error!,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppPalette.of(context).error),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppPalette.of(context).error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 24),

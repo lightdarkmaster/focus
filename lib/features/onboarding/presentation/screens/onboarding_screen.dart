@@ -64,7 +64,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await ref.read(appSettingsProvider.notifier).completeOnboarding(
+      await ref
+          .read(appSettingsProvider.notifier)
+          .completeOnboarding(
             focusMinutes: _focusMinutes,
             dailyGoalMinutes: _dailyGoalMinutes,
           );
@@ -73,7 +75,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save preferences. Please retry.')),
+          const SnackBar(
+            content: Text('Could not save preferences. Please retry.'),
+          ),
         );
       }
     }
@@ -120,7 +124,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         decoration: BoxDecoration(
                           color: active
                               ? theme.colorScheme.primary
-                              : theme.colorScheme.primary.withValues(alpha: 0.25),
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.25,
+                                ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       );
@@ -214,8 +220,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text('minutes per focus session',
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  'minutes per focus session',
+                  style: theme.textTheme.bodySmall,
+                ),
                 const SizedBox(height: 18),
                 Slider(
                   value: _focusMinutes.toDouble(),
@@ -299,4 +307,3 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 }
-

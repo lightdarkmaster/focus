@@ -1,4 +1,4 @@
-﻿import 'package:focus/shared/widgets/app_icons.dart';
+import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focus/core/theme/app_colors.dart';
@@ -36,11 +36,7 @@ class EmptyState extends StatelessWidget {
                 color: theme.colorScheme.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 30,
-                color: theme.colorScheme.primary,
-              ),
+              child: Icon(icon, size: 30, color: theme.colorScheme.primary),
             ),
             const SizedBox(height: 20),
             Text(
@@ -60,10 +56,7 @@ class EmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...<Widget>[
               const SizedBox(height: 22),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
@@ -71,4 +64,3 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
-

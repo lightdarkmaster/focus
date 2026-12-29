@@ -37,15 +37,25 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         },
         child: statsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(child: Text('Could not load analytics: $error')),
+          error: (error, _) =>
+              Center(child: Text('Could not load analytics: $error')),
           data: (stats) => ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: <Widget>[
               SegmentedButton<AnalyticsPeriod>(
                 segments: const <ButtonSegment<AnalyticsPeriod>>[
-                  ButtonSegment(value: AnalyticsPeriod.daily, label: Text('Daily')),
-                  ButtonSegment(value: AnalyticsPeriod.weekly, label: Text('Weekly')),
-                  ButtonSegment(value: AnalyticsPeriod.monthly, label: Text('Monthly')),
+                  ButtonSegment(
+                    value: AnalyticsPeriod.daily,
+                    label: Text('Daily'),
+                  ),
+                  ButtonSegment(
+                    value: AnalyticsPeriod.weekly,
+                    label: Text('Weekly'),
+                  ),
+                  ButtonSegment(
+                    value: AnalyticsPeriod.monthly,
+                    label: Text('Monthly'),
+                  ),
                 ],
                 selected: <AnalyticsPeriod>{_period},
                 onSelectionChanged: (value) =>
@@ -89,10 +99,26 @@ class _SummaryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final metrics = <(IconData, String, String)>[
-      (LucideIcons.flame, 'Total focus', DurationUtilsX.hours(stats.totalFocusSeconds)),
-      (LucideIcons.checkCircle2, 'Completed', '${stats.completedFocusSessions}'),
-      (LucideIcons.timer, 'Average', DurationUtilsX.compact(stats.averageFocusDuration)),
-      (LucideIcons.zap, 'Longest', DurationUtilsX.compact(stats.longestFocusSession)),
+      (
+        LucideIcons.flame,
+        'Total focus',
+        DurationUtilsX.hours(stats.totalFocusSeconds),
+      ),
+      (
+        LucideIcons.checkCircle2,
+        'Completed',
+        '${stats.completedFocusSessions}',
+      ),
+      (
+        LucideIcons.timer,
+        'Average',
+        DurationUtilsX.compact(stats.averageFocusDuration),
+      ),
+      (
+        LucideIcons.zap,
+        'Longest',
+        DurationUtilsX.compact(stats.longestFocusSession),
+      ),
     ];
     return GridView.builder(
       shrinkWrap: true,
@@ -151,10 +177,13 @@ class _BarChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final maxMinutes = points
-        .map((p) => (p.focusSeconds > p.breakSeconds
-                ? p.focusSeconds
-                : p.breakSeconds) /
-            60.0)
+        .map(
+          (p) =>
+              (p.focusSeconds > p.breakSeconds
+                  ? p.focusSeconds
+                  : p.breakSeconds) /
+              60.0,
+        )
         .fold(0.0, (a, b) => a > b ? a : b);
     final maxY = maxMinutes <= 0
         ? 30.0
@@ -170,14 +199,16 @@ class _BarChartCard extends StatelessWidget {
               color: primary,
               width: 12,
               borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(5)),
+                top: Radius.circular(5),
+              ),
             ),
             BarChartRodData(
               toY: points[i].breakSeconds / 60.0,
               color: secondary,
               width: 12,
               borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(5)),
+                top: Radius.circular(5),
+              ),
             ),
           ],
         ),
@@ -213,9 +244,11 @@ class _BarChartCard extends StatelessWidget {
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -316,7 +349,7 @@ class _HighlightsCard extends StatelessWidget {
         stats.bestDayKey == null
             ? '—'
             : '${DateUtilsX.formatDateKey(stats.bestDayKey!)} · '
-                '${DurationUtilsX.compact(stats.bestDaySeconds)}',
+                  '${DurationUtilsX.compact(stats.bestDaySeconds)}',
       ),
       (
         LucideIcons.coffee,
@@ -330,28 +363,29 @@ class _HighlightsCard extends StatelessWidget {
         children: <Widget>[
           Text('Milestones', style: theme.textTheme.titleMedium),
           const SizedBox(height: 10),
-          ...items.map((item) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                child: Row(
-                  children: <Widget>[
-                    Icon(item.$1, size: 18, color: theme.colorScheme.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: Text(item.$2,
-                            style: theme.textTheme.bodyMedium)),
-                    Text(
-                      item.$3,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                      textAlign: TextAlign.right,
+          ...items.map(
+            (item) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Row(
+                children: <Widget>[
+                  Icon(item.$1, size: 18, color: theme.colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(item.$2, style: theme.textTheme.bodyMedium),
+                  ),
+                  Text(
+                    item.$3,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
                     ),
-                  ],
-                ),
-              )),
+                    textAlign: TextAlign.right,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
-

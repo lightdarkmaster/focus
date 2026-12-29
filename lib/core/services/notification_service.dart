@@ -13,7 +13,7 @@ import 'package:focus/core/constants/app_constants.dart';
 /// restricted platforms (no permissions, background execution limits).
 class NotificationService {
   NotificationService({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
@@ -30,7 +30,9 @@ class NotificationService {
       // Keep tz.local (UTC) as a safe fallback.
     }
 
-    const androidSettings = AndroidInitializationSettings('@drawable/ic_notification');
+    const androidSettings = AndroidInitializationSettings(
+      '@drawable/ic_notification',
+    );
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestSoundPermission: true,
@@ -55,14 +57,18 @@ class NotificationService {
   Future<bool> _requestPermissions() async {
     try {
       if (Platform.isAndroid) {
-        final android = _plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+        final android = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
         final granted = await android?.requestNotificationsPermission();
         return granted ?? false;
       }
       if (Platform.isIOS) {
-        final ios = _plugin.resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>();
+        final ios = _plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >();
         return await ios?.requestPermissions(
               alert: true,
               sound: true,
@@ -113,7 +119,9 @@ class NotificationService {
             priority: Priority.high,
             playSound: sound,
             enableVibration: vibration,
-            vibrationPattern: vibration ? Int64List.fromList(<int>[0, 180, 120, 180]) : null,
+            vibrationPattern: vibration
+                ? Int64List.fromList(<int>[0, 180, 120, 180])
+                : null,
             icon: '@drawable/ic_notification',
           ),
           iOS: DarwinNotificationDetails(
@@ -145,9 +153,12 @@ class NotificationService {
 
     var scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      if (android != null && !(await android.canScheduleExactNotifications() ?? false)) {
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null &&
+          !(await android.canScheduleExactNotifications() ?? false)) {
         // This opens a system settings page, so only ask once per launch.
         if (!_exactAlarmRequested) {
           _exactAlarmRequested = true;
@@ -186,7 +197,13 @@ class NotificationService {
       );
     } catch (_) {
       // Fall back to an immediate notification if scheduling fails.
-      await show(id, title: title, body: body, sound: sound, vibration: vibration);
+      await show(
+        id,
+        title: title,
+        body: body,
+        sound: sound,
+        vibration: vibration,
+      );
     }
   }
 

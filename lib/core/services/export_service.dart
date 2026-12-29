@@ -26,9 +26,8 @@ class ImportResult {
 /// Offline JSON backup/restore and CSV export for notes and session history.
 class ExportService {
   ExportService(this._db, {ExportServiceDeps? deps})
-      : _notesRepo = deps?.notesRepository ?? NotesRepository(_db),
-        _sessionsRepo =
-            deps?.sessionRepository ?? TimerSessionRepository(_db);
+    : _notesRepo = deps?.notesRepository ?? NotesRepository(_db),
+      _sessionsRepo = deps?.sessionRepository ?? TimerSessionRepository(_db);
 
   final AppDatabase _db;
   final NotesRepository _notesRepo;
@@ -39,7 +38,10 @@ class ExportService {
 
   Future<String> exportJson() async {
     final notes = await _db.query('notes', orderBy: 'created_at ASC');
-    final sessions = await _db.query('timer_sessions', orderBy: 'start_time ASC');
+    final sessions = await _db.query(
+      'timer_sessions',
+      orderBy: 'start_time ASC',
+    );
     final presets = await _db.query('timer_presets');
     final settings = await _db.query('app_settings');
 
@@ -60,22 +62,25 @@ class ExportService {
   }
 
   Future<String> exportNotesCsv() async {
-    final notes =
-        await _notesRepo.getAll(const NoteQuery(showArchived: true));
+    final notes = await _notesRepo.getAll(const NoteQuery(showArchived: true));
     final buffer = StringBuffer()
-      ..writeln('id,title,content,category,is_favorite,is_archived,session_id,created_at,updated_at');
+      ..writeln(
+        'id,title,content,category,is_favorite,is_archived,session_id,created_at,updated_at',
+      );
     for (final note in notes) {
-      buffer.writeln(<Object?>[
-        note.id,
-        note.title,
-        note.content,
-        note.category.label,
-        note.isFavorite ? 1 : 0,
-        note.isArchived ? 1 : 0,
-        note.sessionId ?? '',
-        DateUtilsX.utcIso(note.createdAt),
-        DateUtilsX.utcIso(note.updatedAt),
-      ].map(_csvCell).join(','));
+      buffer.writeln(
+        <Object?>[
+          note.id,
+          note.title,
+          note.content,
+          note.category.label,
+          note.isFavorite ? 1 : 0,
+          note.isArchived ? 1 : 0,
+          note.sessionId ?? '',
+          DateUtilsX.utcIso(note.createdAt),
+          DateUtilsX.utcIso(note.updatedAt),
+        ].map(_csvCell).join(','),
+      );
     }
     return buffer.toString();
   }
@@ -83,21 +88,25 @@ class ExportService {
   Future<String> exportSessionsCsv() async {
     final sessions = await _sessionsRepo.getAll();
     final buffer = StringBuffer()
-      ..writeln('id,session_type,start_time,end_time,planned_duration,actual_duration,completed_duration,status,completion_percentage,preset_id,manually_adjusted');
+      ..writeln(
+        'id,session_type,start_time,end_time,planned_duration,actual_duration,completed_duration,status,completion_percentage,preset_id,manually_adjusted',
+      );
     for (final session in sessions) {
-      buffer.writeln(<Object?>[
-        session.id,
-        session.sessionType.name,
-        DateUtilsX.utcIso(session.start),
-        session.end == null ? '' : DateUtilsX.utcIso(session.end!),
-        session.plannedDuration,
-        session.actualDuration,
-        session.completedDuration,
-        session.status.name,
-        session.completionPercentage.toStringAsFixed(2),
-        session.presetId ?? '',
-        session.manuallyAdjusted ? 1 : 0,
-      ].map(_csvCell).join(','));
+      buffer.writeln(
+        <Object?>[
+          session.id,
+          session.sessionType.name,
+          DateUtilsX.utcIso(session.start),
+          session.end == null ? '' : DateUtilsX.utcIso(session.end!),
+          session.plannedDuration,
+          session.actualDuration,
+          session.completedDuration,
+          session.status.name,
+          session.completionPercentage.toStringAsFixed(2),
+          session.presetId ?? '',
+          session.manuallyAdjusted ? 1 : 0,
+        ].map(_csvCell).join(','),
+      );
     }
     return buffer.toString();
   }
@@ -122,7 +131,9 @@ class ExportService {
     }
     final version = (raw['version'] as num?)?.toInt() ?? 0;
     if (version > _version) {
-      throw FormatException('Backup version $version is newer than supported ($_version).');
+      throw FormatException(
+        'Backup version $version is newer than supported ($_version).',
+      );
     }
 
     final rawNotes = raw['notes'] as List<dynamic>? ?? <dynamic>[];
@@ -145,7 +156,9 @@ class ExportService {
       }
       final session = _parseImportedSession(entry);
       if (session.id.isEmpty || session.plannedDuration < 0) {
-        throw const FormatException('Session record is missing required fields.');
+        throw const FormatException(
+          'Session record is missing required fields.',
+        );
       }
       sessions.add(session);
     }
@@ -169,18 +182,24 @@ class ExportService {
     await _db.transaction((txn) async {
       // Sessions must be inserted before notes because notes reference sessions.
       for (final preset in presets) {
-        await txn.insert('timer_presets', preset.toMap(), conflictAlgorithm: conflict);
+        await txn.insert(
+          'timer_presets',
+          preset.toMap(),
+          conflictAlgorithm: conflict,
+        );
       }
       // Drop references to rows that neither the backup nor this device has,
       // otherwise one dangling foreign key aborts the whole import.
       Future<Set<Object?>> ids(String table) async => <Object?>{
-            for (final row in await txn.query(table, columns: <String>['id']))
-              row['id'],
-          };
+        for (final row in await txn.query(table, columns: <String>['id']))
+          row['id'],
+      };
       final presetIds = await ids('timer_presets');
       for (final session in sessions) {
         final values = session.toMap();
-        if (!presetIds.contains(values['preset_id'])) values['preset_id'] = null;
+        if (!presetIds.contains(values['preset_id'])) {
+          values['preset_id'] = null;
+        }
         await txn.insert('timer_sessions', values, conflictAlgorithm: conflict);
       }
       final sessionIds = await ids('timer_sessions');
@@ -226,7 +245,9 @@ class ExportService {
 
   String _csvCell(Object? value) {
     final text = value?.toString() ?? '';
-    if (text.contains(',') || text.contains('"') || text.contains('\n') ||
+    if (text.contains(',') ||
+        text.contains('"') ||
+        text.contains('\n') ||
         text.contains('\r')) {
       return '"${text.replaceAll('"', '""')}"';
     }

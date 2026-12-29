@@ -295,6 +295,7 @@ class _RealisticCandleTimerState extends State<RealisticCandleTimer>
 
     if (runningChanged ||
         oldWidget.flameStyle != widget.flameStyle ||
+        oldWidget.themeStyle != widget.themeStyle ||
         progressChanged ||
         durationChanged) {
       _syncVisuals(animateMelt: false);

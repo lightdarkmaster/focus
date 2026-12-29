@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,9 @@ class TimerScreen extends ConsumerWidget {
     final timer = ref.watch(timerControllerProvider);
     final presets = ref.watch(presetsListProvider);
     final preset = presets
-        .where((p) => p.id == (timer.active?.presetId ?? settings.defaultPresetId))
+        .where(
+          (p) => p.id == (timer.active?.presetId ?? settings.defaultPresetId),
+        )
         .firstOrNull;
 
     return Scaffold(
@@ -49,7 +51,9 @@ class TimerScreen extends ConsumerWidget {
                 builder: (context, constraints) {
                   return SingleChildScrollView(
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[

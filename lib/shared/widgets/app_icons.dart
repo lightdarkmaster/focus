@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Local icon shim to avoid depending on an outdated lucide_icons package
 /// that is incompatible with newer Flutter SDKs.

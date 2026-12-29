@@ -73,10 +73,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                AppConstants.appTagline,
-                style: theme.textTheme.bodyMedium,
-              ),
+              Text(AppConstants.appTagline, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 40),
               SizedBox(
                 width: 24,

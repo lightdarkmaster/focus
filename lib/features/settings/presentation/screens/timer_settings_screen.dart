@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
@@ -8,6 +8,7 @@ import 'package:focus/core/constants/app_constants.dart';
 import 'package:focus/core/utils/duration_utils.dart';
 import 'package:focus/features/settings/domain/app_settings.dart';
 import 'package:focus/features/timer/widgets/realistic_candle_timer.dart';
+import 'package:focus/features/timer/widgets/realistic_hourglass_timer.dart';
 import 'package:focus/features/timer/domain/timer_session.dart';
 import 'package:focus/shared/providers/app_providers.dart';
 import 'package:focus/shared/widgets/app_card.dart';
@@ -22,7 +23,7 @@ class TimerSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
-@override
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settings = ref.watch(appSettingsProvider);
@@ -107,53 +108,110 @@ class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
           ),
           const SizedBox(height: 16),
           AppCard(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text('Candle theme', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 6),
-                Text(
-                  'Choose the candle you want to burn during focus.',
-                  style: theme.textTheme.bodySmall,
-                ),
-                const SizedBox(height: 14),
-                _CandleThemePicker(
-                  selected: settings.candleTheme,
-                  onSelect: (style) =>
-                      notifier.patch((s) => s.copyWith(candleTheme: style)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          AppCard(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Flame style', style: theme.textTheme.titleMedium),
+                Text('Timer visual', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'Control how the flame moves while the candle burns.',
+                  'Choose how your focus timer is displayed.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
-                SegmentedButton<CandleAnimation>(
-                  segments: CandleAnimation.values
+                SegmentedButton<TimerVisualStyle>(
+                  segments: TimerVisualStyle.values
                       .map((e) => ButtonSegment(value: e, label: Text(e.label)))
                       .toList(),
-                  selected: <CandleAnimation>{settings.candleAnimation},
+                  selected: <TimerVisualStyle>{settings.timerVisualStyle},
                   onSelectionChanged: (value) {
                     if (value.isEmpty) return;
                     notifier.patch(
-                      (s) => s.copyWith(candleAnimation: value.first),
+                      (s) => s.copyWith(timerVisualStyle: value.first),
                     );
                   },
                 ),
               ],
             ),
           ),
+          if (settings.timerVisualStyle == TimerVisualStyle.candle) ...<Widget>[
+            const SizedBox(height: 16),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Candle theme', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Choose the candle you want to burn during focus.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
+                  _CandleThemePicker(
+                    selected: settings.candleTheme,
+                    onSelect: (style) =>
+                        notifier.patch((s) => s.copyWith(candleTheme: style)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Flame style', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Control how the flame moves while the candle burns.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  SegmentedButton<CandleAnimation>(
+                    segments: CandleAnimation.values
+                        .map(
+                          (e) => ButtonSegment(value: e, label: Text(e.label)),
+                        )
+                        .toList(),
+                    selected: <CandleAnimation>{settings.candleAnimation},
+                    onSelectionChanged: (value) {
+                      if (value.isEmpty) return;
+                      notifier.patch(
+                        (s) => s.copyWith(candleAnimation: value.first),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (settings.timerVisualStyle ==
+              TimerVisualStyle.hourglass) ...<Widget>[
+            const SizedBox(height: 16),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Hourglass theme', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Choose the hourglass design used while an hourglass timer runs.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
+                  _HourglassThemePicker(
+                    selected: settings.hourglassTheme,
+                    onSelect: (style) => notifier.patch(
+                      (s) => s.copyWith(hourglassTheme: style),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           AppCard(
             padding: EdgeInsets.zero,
@@ -175,6 +233,57 @@ class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
                   onSwitchChanged: (v) =>
                       notifier.patch((s) => s.copyWith(autoStartFocus: v)),
                   isLast: true,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
+                  child: Text('Behavior', style: theme.textTheme.titleMedium),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Auto-start breaks'),
+                  value: settings.autoStartBreaks,
+                  onChanged: (v) =>
+                      notifier.patch((s) => s.copyWith(autoStartBreaks: v)),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Auto-start focus'),
+                  value: settings.autoStartFocus,
+                  onChanged: (v) =>
+                      notifier.patch((s) => s.copyWith(autoStartFocus: v)),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Sound'),
+                  value: settings.soundEffects,
+                  onChanged: (v) =>
+                      notifier.patch((s) => s.copyWith(soundEffects: v)),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Vibration'),
+                  value: settings.vibration,
+                  onChanged: (v) =>
+                      notifier.patch((s) => s.copyWith(vibration: v)),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Keep screen on'),
+                  subtitle: const Text(
+                    'Prevent the screen from sleeping during a session',
+                  ),
+                  value: settings.keepScreenOn,
+                  onChanged: (v) =>
+                      notifier.patch((s) => s.copyWith(keepScreenOn: v)),
                 ),
               ],
             ),
@@ -336,6 +445,121 @@ class _CandleThemePicker extends StatelessWidget {
   }
 }
 
+class _HourglassThemePicker extends StatelessWidget {
+  const _HourglassThemePicker({required this.selected, required this.onSelect});
+
+  final HourglassThemeStyle selected;
+  final ValueChanged<HourglassThemeStyle> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        // Enough height for the hourglass preview's 1.28 aspect plus label,
+        // description without squeezing the frame or sand.
+        mainAxisExtent: 236,
+      ),
+      itemCount: HourglassThemeStyle.values.length,
+      itemBuilder: (context, index) {
+        final style = HourglassThemeStyle.values[index];
+        final isSelected = style == selected;
+        final isDark = theme.brightness == Brightness.dark;
+        return InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => onSelect(style),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              color: isDark
+                  ? Colors.white.withValues(alpha: isSelected ? 0.10 : 0.05)
+                  : Colors.white.withValues(alpha: isSelected ? 0.72 : 0.52),
+              border: Border.all(
+                color: isSelected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.9)
+                    : (isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.white.withValues(alpha: 0.65)),
+                width: isSelected ? 1.6 : 1,
+              ),
+              boxShadow: isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.18,
+                        ),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: IgnorePointer(
+                    ignoring: false,
+                    child: _HourglassThemePreview(style),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  style.label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: isSelected ? theme.colorScheme.primary : null,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  style.description,
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HourglassThemePreview extends StatelessWidget {
+  const _HourglassThemePreview(this.style);
+
+  final HourglassThemeStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 92,
+      height: 118,
+      child: IgnorePointer(
+        child: RealisticHourglassTimer(
+          remainingDuration: const Duration(minutes: 18),
+          totalDuration: const Duration(minutes: 25),
+          isRunning: false,
+          themeStyle: style,
+          sessionType: SessionType.focus,
+          size: 92,
+        ),
+      ),
+    );
+  }
+}
+
 class _SliderSetting extends StatelessWidget {
   const _SliderSetting({
     required this.label,
@@ -383,6 +607,3 @@ class _SliderSetting extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -13,48 +13,57 @@ import 'test_helpers.dart';
 void main() {
   setUpAll(initTestSqlite);
 
-  test('restores a running timer with accurate remaining time after restart', () async {
-    final fileName = 'restore_running_${DateTime.now().microsecondsSinceEpoch}.db';
-    final now = DateTime.now().toUtc();
-    final active = ActiveTimerState(
-      sessionId: 'running-session',
-      sessionType: SessionType.focus,
-      plannedDuration: 1500,
-      startTime: now.subtract(const Duration(seconds: 45)),
-      segmentStartedAt: now.subtract(const Duration(seconds: 45)),
-      accumulatedElapsedSeconds: 0,
-      status: SessionStatus.running,
-      presetId: AppConstants.presetClassicId,
-    );
+  test(
+    'restores a running timer with accurate remaining time after restart',
+    () async {
+      final fileName =
+          'restore_running_${DateTime.now().microsecondsSinceEpoch}.db';
+      final now = DateTime.now().toUtc();
+      final active = ActiveTimerState(
+        sessionId: 'running-session',
+        sessionType: SessionType.focus,
+        plannedDuration: 1500,
+        startTime: now.subtract(const Duration(seconds: 45)),
+        segmentStartedAt: now.subtract(const Duration(seconds: 45)),
+        accumulatedElapsedSeconds: 0,
+        status: SessionStatus.running,
+        presetId: AppConstants.presetClassicId,
+      );
 
-    final first = await createHarness(fileName: fileName);
-    await first.container.read(sharedPreferencesProvider.future);
-    await ActiveTimerRepository(first.db).save(active);
-    await first.close(); // Simulate process death; database file stays intact.
+      final first = await createHarness(fileName: fileName);
+      await first.container.read(sharedPreferencesProvider.future);
+      await ActiveTimerRepository(first.db).save(active);
+      await first
+          .close(); // Simulate process death; database file stays intact.
 
-    final second = await createHarness(fileName: fileName);
-    addTearDown(second.dispose);
-    await second.container.read(sharedPreferencesProvider.future);
-    final controller = second.container.read(timerControllerProvider.notifier);
-    await controller.initialize();
+      final second = await createHarness(fileName: fileName);
+      addTearDown(second.dispose);
+      await second.container.read(sharedPreferencesProvider.future);
+      final controller = second.container.read(
+        timerControllerProvider.notifier,
+      );
+      await controller.initialize();
 
-    final state = second.container.read(timerControllerProvider);
-    expect(state.initializing, isFalse);
-    expect(state.active?.sessionId, 'running-session');
-    // Setup can be slow on a busy machine, so allow for the time it took.
-    final setupSeconds = DateTime.now().toUtc().difference(now).inSeconds;
-    expect(state.remainingSeconds, closeTo(1455 - setupSeconds, 3));
-    expect(state.isRunning, isTrue);
-    expect(
-      (second.container.read(notificationServiceProvider) as FakeNotificationService)
-          .calls,
-      contains('schedule:${AppConstants.sessionCompletionNotificationId}'),
-    );
-    await second.db.close();
-  });
+      final state = second.container.read(timerControllerProvider);
+      expect(state.initializing, isFalse);
+      expect(state.active?.sessionId, 'running-session');
+      // Setup can be slow on a busy machine, so allow for the time it took.
+      final setupSeconds = DateTime.now().toUtc().difference(now).inSeconds;
+      expect(state.remainingSeconds, closeTo(1455 - setupSeconds, 3));
+      expect(state.isRunning, isTrue);
+      expect(
+        (second.container.read(
+          notificationServiceProvider,
+        ) as FakeNotificationService).calls,
+        contains('schedule:${AppConstants.sessionCompletionNotificationId}'),
+      );
+      await second.db.close();
+    },
+  );
 
   test('completes a timer that expired while closed exactly once', () async {
-    final fileName = 'restore_completed_${DateTime.now().microsecondsSinceEpoch}.db';
+    final fileName =
+        'restore_completed_${DateTime.now().microsecondsSinceEpoch}.db';
     final now = DateTime.now().toUtc();
     final active = ActiveTimerState(
       sessionId: 'expired-session',
@@ -119,6 +128,9 @@ void main() {
 
     await controller.resume();
     expect(harness.container.read(timerControllerProvider).isRunning, isTrue);
-    expect(harness.container.read(timerControllerProvider).remainingSeconds, closeTo(1380, 2));
+    expect(
+      harness.container.read(timerControllerProvider).remainingSeconds,
+      closeTo(1380, 2),
+    );
   });
 }
