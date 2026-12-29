@@ -39,8 +39,9 @@ class HistoryNotifier extends Notifier<HistoryState> {
     );
     final generation = ++_loadGeneration;
     try {
-      final sessions =
-          await ref.read(sessionRepositoryProvider).getFiltered(activeFilter);
+      final sessions = await ref
+          .read(sessionRepositoryProvider)
+          .getFiltered(activeFilter);
       if (generation != _loadGeneration) return;
       state = HistoryState(
         sessions: sessions,
@@ -82,16 +83,19 @@ class HistoryNotifier extends Notifier<HistoryState> {
   }
 }
 
-final sessionHistoryProvider =
-    NotifierProvider<HistoryNotifier, HistoryState>(HistoryNotifier.new);
+final sessionHistoryProvider = NotifierProvider<HistoryNotifier, HistoryState>(
+  HistoryNotifier.new,
+);
 
 final allSessionsProvider = FutureProvider<List<TimerSession>>((ref) async {
   ref.watch(sessionHistoryProvider);
   return ref.read(sessionRepositoryProvider).getAll();
 });
 
-final sessionByIdProvider =
-    FutureProvider.family<TimerSession?, String>((ref, id) async {
+final sessionByIdProvider = FutureProvider.family<TimerSession?, String>((
+  ref,
+  id,
+) async {
   ref.watch(sessionHistoryProvider);
   return ref.read(sessionRepositoryProvider).getById(id);
 });

@@ -48,11 +48,18 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 .read(notesNotifierProvider.notifier)
                 .setQuery(query.copyWith(sort: sort)),
             itemBuilder: (_) => const <PopupMenuEntry<NoteSort>>[
-              PopupMenuItem(value: NoteSort.newest, child: Text('Newest first')),
-              PopupMenuItem(value: NoteSort.oldest, child: Text('Oldest first')),
               PopupMenuItem(
-                  value: NoteSort.recentlyUpdated,
-                  child: Text('Recently updated')),
+                value: NoteSort.newest,
+                child: Text('Newest first'),
+              ),
+              PopupMenuItem(
+                value: NoteSort.oldest,
+                child: Text('Oldest first'),
+              ),
+              PopupMenuItem(
+                value: NoteSort.recentlyUpdated,
+                child: Text('Recently updated'),
+              ),
             ],
           ),
         ],
@@ -71,15 +78,18 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 hintText: 'Search notes',
                 prefixIcon: const Icon(LucideIcons.search, size: 18),
                 border: const OutlineInputBorder(),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(LucideIcons.x, size: 18),
                         onPressed: () {
                           _searchController.clear();
-                          ref.read(notesNotifierProvider.notifier).setQuery(
-                              query.copyWith(search: ''));
+                          ref
+                              .read(notesNotifierProvider.notifier)
+                              .setQuery(query.copyWith(search: ''));
                         },
                       )
                     : null,
@@ -93,17 +103,21 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 itemCount: NoteCategory.values.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final category = index == 0 ? null : NoteCategory.values[index - 1];
+                  final category = index == 0
+                      ? null
+                      : NoteCategory.values[index - 1];
                   final selected = query.category == category;
                   return ChoiceChip(
                     label: Text(category?.label ?? 'All'),
                     selected: selected,
                     onSelected: (_) => ref
                         .read(notesNotifierProvider.notifier)
-                        .setQuery(query.copyWith(
-                          category: category,
-                          clearCategory: category == null,
-                        )),
+                        .setQuery(
+                          query.copyWith(
+                            category: category,
+                            clearCategory: category == null,
+                          ),
+                        ),
                     labelStyle: theme.textTheme.labelMedium?.copyWith(
                       color: selected ? theme.colorScheme.primary : null,
                     ),
@@ -141,16 +155,17 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               EmptyState(
                 icon: LucideIcons.stickyNote,
                 title: 'Your notes live here',
-                message:
-                    'Capture thoughts, reflect after a session, or keep a quiet to-do list.',
+                message: 'Capture thoughts, reflect after a session, or keep a quiet to-do list.',
                 actionLabel: 'Write a note',
                 onAction: () => context.push('/notes/new'),
               )
             else
-              ...state.notes.map((note) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _NoteCard(note: note),
-                  )),
+              ...state.notes.map(
+                (note) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _NoteCard(note: note),
+                ),
+              ),
           ],
         ),
       ),
@@ -203,8 +218,9 @@ class _NoteCard extends ConsumerWidget {
                       : theme.textTheme.bodySmall?.color,
                   fill: note.isFavorite ? 1.0 : 0.0,
                 ),
-                onPressed: () =>
-                    ref.read(notesNotifierProvider.notifier).toggleFavorite(note.id),
+                onPressed: () => ref
+                    .read(notesNotifierProvider.notifier)
+                    .toggleFavorite(note.id),
               ),
               PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
@@ -254,4 +270,3 @@ class _NoteCard extends ConsumerWidget {
     );
   }
 }
-

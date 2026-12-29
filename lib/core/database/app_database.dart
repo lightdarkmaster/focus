@@ -146,6 +146,15 @@ class AppDatabase {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
+<<<<<<< HEAD
+=======
+  Future<void> deleteSetting(String key) => delete(
+    'app_settings',
+    where: 'setting_key = ?',
+    whereArgs: <Object?>[key],
+  );
+
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
   Future<void> saveSettings(Map<String, String> entries) async {
     await transaction((txn) async {
       final now = DateTime.now().toUtc().toIso8601String();

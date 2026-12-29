@@ -44,7 +44,9 @@ void main() {
     databaseFactory = databaseFactoryFfiNoIsolate;
   });
 
-  testWidgets('dark and light themes expose exact candlelight palette', (tester) async {
+  testWidgets('dark and light themes expose exact candlelight palette', (
+    tester,
+  ) async {
     final dark = AppTheme.dark();
     expect(dark.colorScheme.surface, AppColors.darkSurface);
     expect(dark.colorScheme.primary, AppColors.darkPrimary);
@@ -56,10 +58,14 @@ void main() {
     expect(light.colorScheme.onSurface, AppColors.lightText);
   });
 
-  testWidgets('candle timer starts, persists active state, and can pause', (tester) async {
+  testWidgets('candle timer starts, persists active state, and can pause', (
+    tester,
+  ) async {
     final harness = await createWidgetHarness(tester);
 
-    await tester.pumpWidget(wrapWithApp(const CandleTimerWidget(expanded: true), harness.container));
+    await tester.pumpWidget(
+      wrapWithApp(const CandleTimerWidget(expanded: true), harness.container),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -82,23 +88,31 @@ void main() {
     expect(find.text('Resume'), findsOneWidget);
   });
 
-  testWidgets('analytics screen renders real session totals and a chart', (tester) async {
+  testWidgets('analytics screen renders real session totals and a chart', (
+    tester,
+  ) async {
     final harness = await createWidgetHarness(tester);
 
     final now = DateTime.now();
     final repo = TimerSessionRepository(harness.db);
-    await repo.save(sampleSession(
-      id: 'widget-focus-1',
-      start: DateTime(now.year, now.month, now.day, 9),
-      completed: 1500,
-    ));
-    await repo.save(sampleSession(
-      id: 'widget-focus-2',
-      start: DateTime(now.year, now.month, now.day, 11),
-      completed: 1500,
-    ));
+    await repo.save(
+      sampleSession(
+        id: 'widget-focus-1',
+        start: DateTime(now.year, now.month, now.day, 9),
+        completed: 1500,
+      ),
+    );
+    await repo.save(
+      sampleSession(
+        id: 'widget-focus-2',
+        start: DateTime(now.year, now.month, now.day, 11),
+        completed: 1500,
+      ),
+    );
 
-    await tester.pumpWidget(wrapWithApp(const AnalyticsScreen(), harness.container));
+    await tester.pumpWidget(
+      wrapWithApp(const AnalyticsScreen(), harness.container),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 

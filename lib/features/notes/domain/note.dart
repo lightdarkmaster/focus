@@ -101,16 +101,16 @@ class Note {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'title': title.trim(),
-        'content': content,
-        'category': category.label,
-        'is_favorite': isFavorite ? 1 : 0,
-        'is_archived': isArchived ? 1 : 0,
-        'session_id': sessionId,
-        'created_at': DateUtilsX.utcIso(createdAt),
-        'updated_at': DateUtilsX.utcIso(updatedAt),
-      };
+    'id': id,
+    'title': title.trim(),
+    'content': content,
+    'category': category.label,
+    'is_favorite': isFavorite ? 1 : 0,
+    'is_archived': isArchived ? 1 : 0,
+    'session_id': sessionId,
+    'created_at': DateUtilsX.utcIso(createdAt),
+    'updated_at': DateUtilsX.utcIso(updatedAt),
+  };
 
   factory Note.fromMap(Map<String, Object?> map) {
     return Note(
@@ -122,9 +122,13 @@ class Note {
       isArchived: (map['is_archived'] as num?)?.toInt() == 1,
       sessionId: map['session_id'] as String?,
       createdAt: DateUtilsX.parseUtc(
-          map['created_at'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['created_at'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
       updatedAt: DateUtilsX.parseUtc(
-          map['updated_at'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['updated_at'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
     );
   }
 }

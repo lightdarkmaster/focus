@@ -7,9 +7,9 @@ abstract final class DatabaseMigrations {
 
   static final List<Future<void> Function(DatabaseExecutor db)> migrations =
       <Future<void> Function(DatabaseExecutor db)>[
-    _createInitialSchema,
-    _addSessionMetadata,
-  ];
+        _createInitialSchema,
+        _addSessionMetadata,
+      ];
 
   static Future<void> run(DatabaseExecutor db, int from, int to) async {
     for (var version = from; version < to; version++) {

@@ -95,6 +95,7 @@ class CompletionScreen extends ConsumerWidget {
                           isRunning: false,
                           isPaused: false,
                           flameStyle: settings.candleAnimation,
+                          themeStyle: settings.candleTheme,
                           sessionType: session.sessionType,
                           size: 220,
                         ),

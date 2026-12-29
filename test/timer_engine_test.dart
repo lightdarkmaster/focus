@@ -26,7 +26,10 @@ void main() {
 
   group('TimerEngine.snapshot', () {
     test('counts down from timestamp rather than tick count', () {
-      final snap = TimerEngine.snapshot(running(), start.add(const Duration(seconds: 40)));
+      final snap = TimerEngine.snapshot(
+        running(),
+        start.add(const Duration(seconds: 40)),
+      );
       expect(snap.elapsedSeconds, 40);
       expect(snap.remainingSeconds, 1460);
       expect(snap.progress, closeTo(40 / 1500, 0.0001));
@@ -70,11 +73,16 @@ void main() {
       expect(resumed.isRunning, isTrue);
       expect(resumed.pauseTime, isNull);
       expect(
-        TimerEngine.snapshot(resumed, start.add(const Duration(hours: 2, seconds: 150)))
-            .elapsedSeconds,
+        TimerEngine.snapshot(
+          resumed,
+          start.add(const Duration(hours: 2, seconds: 150)),
+        ).elapsedSeconds,
         150,
       );
-      expect(resumed.segmentStartedAt, start.add(const Duration(hours: 2, seconds: 120)));
+      expect(
+        resumed.segmentStartedAt,
+        start.add(const Duration(hours: 2, seconds: 120)),
+      );
     });
 
     test('resume on a running timer is a no-op', () {
@@ -89,24 +97,30 @@ void main() {
   });
 
   group('TimerEngine.finalize', () {
-    test('completed session found after app restart uses exact planned end', () {
-      final active = running(planned: 1500);
-      final discoveredAt = start.add(const Duration(minutes: 45));
-      final record = TimerEngine.finalize(
-        active,
-        discoveredAt,
-        finalStatus: SessionStatus.completed,
-      );
-      expect(record.status, SessionStatus.completed);
-      expect(record.completedDuration, 1500);
-      expect(record.start, start);
-      expect(record.end, start.add(const Duration(seconds: 1500)));
-      expect(record.completionPercentage, 100.0);
-    });
+    test(
+      'completed session found after app restart uses exact planned end',
+      () {
+        final active = running(planned: 1500);
+        final discoveredAt = start.add(const Duration(minutes: 45));
+        final record = TimerEngine.finalize(
+          active,
+          discoveredAt,
+          finalStatus: SessionStatus.completed,
+        );
+        expect(record.status, SessionStatus.completed);
+        expect(record.completedDuration, 1500);
+        expect(record.start, start);
+        expect(record.end, start.add(const Duration(seconds: 1500)));
+        expect(record.completionPercentage, 100.0);
+      },
+    );
 
     test('interrupted session credits only active focus seconds', () {
       final active = running(planned: 1500);
-      final paused = TimerEngine.pause(active, start.add(const Duration(seconds: 300)));
+      final paused = TimerEngine.pause(
+        active,
+        start.add(const Duration(seconds: 300)),
+      );
       final resumed = TimerEngine.resume(
         paused,
         start.add(const Duration(hours: 1)),

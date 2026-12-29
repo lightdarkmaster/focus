@@ -6,21 +6,66 @@ import 'package:focus/core/theme/app_typography.dart';
 
 /// Builds the light and dark Material themes for Candle Focus.
 abstract final class AppTheme {
-  static ThemeData light() => _build(isDark: false);
-  static ThemeData dark() => _build(isDark: true);
+  static ThemeData light({
+    Color? accent,
+    String? fontFamily,
+    double textScale = 1.0,
+    bool amoled = false,
+  }) => _build(
+    isDark: false,
+    accent: accent,
+    fontFamily: fontFamily,
+    textScale: textScale,
+    amoled: amoled,
+  );
+  static ThemeData dark({
+    Color? accent,
+    String? fontFamily,
+    double textScale = 1.0,
+    bool amoled = false,
+  }) => _build(
+    isDark: true,
+    accent: accent,
+    fontFamily: fontFamily,
+    textScale: textScale,
+    amoled: amoled,
+  );
 
+<<<<<<< HEAD
   static ThemeData _build({required bool isDark}) {
     final background = isDark
         ? AppColors.darkBackground
+=======
+  static ThemeData _build({
+    required bool isDark,
+    Color? accent,
+    String? fontFamily,
+    double textScale = 1.0,
+    bool amoled = false,
+  }) {
+    final background = isDark
+        ? (amoled ? const Color(0xFF000000) : AppColors.darkBackground)
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         : AppColors.lightBackground;
     final secondaryBackground = isDark
         ? AppColors.darkSecondaryBackground
         : AppColors.lightSecondaryBackground;
+<<<<<<< HEAD
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
     final secondary = isDark
         ? AppColors.darkSecondary
         : AppColors.lightSecondary;
+=======
+    final surface = isDark
+        ? (amoled ? const Color(0xFF0A0A0A) : AppColors.darkSurface)
+        : AppColors.lightSurface;
+    final primary =
+        accent ?? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary);
+    final secondary = accent != null
+        ? Color.lerp(accent, isDark ? Colors.white : Colors.black, 0.15)!
+        : (isDark ? AppColors.darkSecondary : AppColors.lightSecondary);
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
     final text = isDark ? AppColors.darkText : AppColors.lightText;
     final muted = isDark ? AppColors.darkMutedText : AppColors.lightMutedText;
     final success = isDark ? AppColors.darkSuccess : AppColors.lightSuccess;
@@ -57,7 +102,12 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
-      textTheme: AppTypography.build(text, muted),
+      textTheme: AppTypography.build(
+        text,
+        muted,
+        fontFamily: fontFamily,
+        scale: textScale,
+      ),
       iconTheme: IconThemeData(color: text, size: 22),
       dividerTheme: DividerThemeData(
         color: palette.border,
@@ -75,7 +125,13 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+<<<<<<< HEAD
         fillColor: secondaryBackground,
+=======
+        fillColor: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.62),
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
@@ -124,6 +180,17 @@ abstract final class AppTheme {
           ),
         ),
       ),
+<<<<<<< HEAD
+=======
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: text),
       ),
@@ -138,6 +205,14 @@ abstract final class AppTheme {
               ? primary
               : secondaryBackground,
         ),
+<<<<<<< HEAD
+=======
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? primary.withValues(alpha: 0.0)
+              : palette.border,
+        ),
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: primary,
@@ -191,19 +266,42 @@ abstract final class AppTheme {
               ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
+<<<<<<< HEAD
         backgroundColor: surface,
+=======
+        backgroundColor: isDark
+            ? const Color(0xF2262321)
+            : const Color(0xF7FFFFFF),
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       dialogTheme: DialogThemeData(
+<<<<<<< HEAD
         backgroundColor: surface,
+=======
+        backgroundColor: isDark
+            ? const Color(0xF2292624)
+            : const Color(0xFAFFFCF8),
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: AppTypography.build(text, muted).titleLarge,
         contentTextStyle: AppTypography.build(text, muted).bodyMedium,
       ),
+<<<<<<< HEAD
+=======
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark
+            ? const Color(0xF035322F)
+            : const Color(0xF23A332C),
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
       extensions: <ThemeExtension<dynamic>>[palette],
       splashFactory: InkSparkle.splashFactory,
     );

@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +9,7 @@ import 'package:focus/features/settings/domain/app_settings.dart';
 import 'package:focus/features/timer/domain/timer_session.dart';
 import 'package:focus/features/timer/presentation/timer_providers.dart';
 import 'package:focus/features/timer/widgets/realistic_candle_timer.dart';
+import 'package:focus/features/timer/widgets/realistic_hourglass_timer.dart';
 import 'package:focus/shared/providers/app_providers.dart';
 import 'package:focus/shared/widgets/app_dialogs.dart';
 import 'package:focus/core/theme/app_colors.dart';
@@ -68,6 +69,7 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
         : safeTotalSeconds;
     final isRunning = timer.isRunning;
     final isComplete = hasActive && remainingSeconds <= 0;
+    final isHourglass = settings.timerVisualStyle == TimerVisualStyle.hourglass;
 
     final media = MediaQuery.sizeOf(context);
     final candleSize = widget.expanded
@@ -104,21 +106,39 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
               ),
             ),
           ],
-          // The candle is the primary timer visual.
+          // The timer visual (candle or hourglass).
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 350),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
-            child: RealisticCandleTimer(
-              key: candleKey,
-              remainingDuration: Duration(seconds: remainingSeconds),
-              totalDuration: Duration(seconds: safeTotalSeconds),
-              isRunning: isRunning,
-              isPaused: hasActive && !isRunning && remainingSeconds > 0,
-              flameStyle: settings.candleAnimation,
-              sessionType: displayType,
-              size: clampedCandleSize,
-            ),
+            child: settings.timerVisualStyle == TimerVisualStyle.hourglass
+                ? RealisticHourglassTimer(
+                    key: ValueKey<String>(
+                      'hourglass-${active?.sessionId ?? 'idle'}-${displayType.name}-${clampedCandleSize.round()}-${settings.hourglassSandColor.name}-${settings.hourglassFrameStyle.name}-${settings.hourglassParticlesEnabled}',
+                    ),
+                    remainingDuration: Duration(seconds: remainingSeconds),
+                    totalDuration: Duration(seconds: safeTotalSeconds),
+                    isRunning: isRunning,
+                    isPaused: hasActive && !isRunning && remainingSeconds > 0,
+                    themeStyle: settings.hourglassTheme,
+                    sessionType: displayType,
+                    size: clampedCandleSize,
+                    sandColor: settings.hourglassSandColor,
+                    frameStyle: settings.hourglassFrameStyle,
+                    particlesEnabled: settings.hourglassParticlesEnabled,
+                    accentColor: Theme.of(context).colorScheme.primary,
+                  )
+                : RealisticCandleTimer(
+                    key: candleKey,
+                    remainingDuration: Duration(seconds: remainingSeconds),
+                    totalDuration: Duration(seconds: safeTotalSeconds),
+                    isRunning: isRunning,
+                    isPaused: hasActive && !isRunning && remainingSeconds > 0,
+                    flameStyle: settings.candleAnimation,
+                    themeStyle: settings.candleTheme,
+                    sessionType: displayType,
+                    size: clampedCandleSize,
+                  ),
           ),
           SizedBox(height: compact ? 4 : 8),
           Text(
@@ -158,12 +178,20 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 !hasActive
-                    ? 'Settle in and light your candle'
+                    ? (isHourglass
+                          ? 'Settle in and turn the hourglass'
+                          : 'Settle in and light your candle')
                     : isComplete
-                    ? 'Candle burned out'
+                    ? (isHourglass
+                          ? 'All the sand has fallen'
+                          : 'Candle burned out')
                     : (isRunning
-                          ? 'Stay with the flame'
-                          : 'Paused - flame is resting'),
+                          ? (isHourglass
+                                ? 'Stay with the flow'
+                                : 'Stay with the flame')
+                          : (isHourglass
+                                ? 'Paused - sand is resting'
+                                : 'Paused - flame is resting')),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -216,8 +244,16 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
                       context.push('/timer');
                     }
                   },
-                  icon: Icon(hasActive ? LucideIcons.play : LucideIcons.flame),
-                  label: Text(hasActive ? 'Resume' : 'Light Candle'),
+                  icon: Icon(
+                    hasActive
+                        ? LucideIcons.play
+                        : (isHourglass ? LucideIcons.timer : LucideIcons.flame),
+                  ),
+                  label: Text(
+                    hasActive
+                        ? 'Resume'
+                        : (isHourglass ? 'Start Hourglass' : 'Light Candle'),
+                  ),
                 )
               else
                 FilledButton.icon(

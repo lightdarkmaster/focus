@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +15,6 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final settings = ref.watch(appSettingsProvider);
-    final notifier = ref.read(appSettingsProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -23,32 +22,15 @@ class SettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: <Widget>[
           AppCard(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text('Appearance', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 12),
-                SegmentedButton<ThemePreference>(
-                  segments: const <ButtonSegment<ThemePreference>>[
-                    ButtonSegment(
-                        value: ThemePreference.light,
-                        icon: Icon(LucideIcons.sun),
-                        label: Text('Light')),
-                    ButtonSegment(
-                        value: ThemePreference.dark,
-                        icon: Icon(LucideIcons.moon),
-                        label: Text('Dark')),
-                    ButtonSegment(
-                        value: ThemePreference.system,
-                        icon: Icon(LucideIcons.monitor),
-                        label: Text('System')),
-                  ],
-                  selected: <ThemePreference>{settings.themeMode},
-                  onSelectionChanged: (value) =>
-                      notifier.patch((s) => s.copyWith(themeMode: value.first)),
-                ),
-              ],
+            padding: EdgeInsets.zero,
+            shadow: true,
+            child: SettingsTile(
+              icon: Icons.palette_outlined,
+              title: 'Appearance & customization',
+              subtitle: 'Theme, colors, font and hourglass look',
+              value: settings.colorTheme.label,
+              onTap: () => context.push('/settings/appearance'),
+              isLast: true,
             ),
           ),
           const SizedBox(height: 16),
@@ -61,7 +43,8 @@ class SettingsScreen extends ConsumerWidget {
                   icon: LucideIcons.timer,
                   title: 'Timer & focus',
                   subtitle: 'Durations, goals, cycle and animation',
-                  value: '${settings.focusDurationMinutes} / '
+                  value:
+                      '${settings.focusDurationMinutes} / '
                       '${settings.shortBreakDurationMinutes} / '
                       '${settings.longBreakDurationMinutes}',
                   onTap: () => context.push('/settings/timer'),
@@ -108,4 +91,3 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 }
-

@@ -42,10 +42,19 @@ enum SessionType {
 
   static SessionType fromString(String? value) {
     final raw = (value ?? '').trim();
-    final normalized = raw.toLowerCase().replaceAll('_', '').replaceAll(' ', '');
+    final normalized = raw
+        .toLowerCase()
+        .replaceAll('_', '')
+        .replaceAll(' ', '');
     for (final type in values) {
-      final name = type.name.toLowerCase().replaceAll('_', '').replaceAll(' ', '');
-      final label = type.label.toLowerCase().replaceAll('_', '').replaceAll(' ', '');
+      final name = type.name
+          .toLowerCase()
+          .replaceAll('_', '')
+          .replaceAll(' ', '');
+      final label = type.label
+          .toLowerCase()
+          .replaceAll('_', '')
+          .replaceAll(' ', '');
       if (name == normalized || label == normalized) {
         return type;
       }
@@ -136,11 +145,13 @@ class TimerSession {
 
   bool get countsTowardFocus =>
       sessionType.isFocus &&
-      (status == SessionStatus.completed || status == SessionStatus.interrupted);
+      (status == SessionStatus.completed ||
+          status == SessionStatus.interrupted);
 
   bool get countsTowardBreak =>
       sessionType.isBreak &&
-      (status == SessionStatus.completed || status == SessionStatus.interrupted);
+      (status == SessionStatus.completed ||
+          status == SessionStatus.interrupted);
 
   /// Returns a copy with manually adjusted metadata and recalculated
   /// completion percentage when duration fields change.
@@ -164,7 +175,8 @@ class TimerSession {
     final percentage = nextStatus == SessionStatus.completed
         ? 100.0
         : DurationUtilsX.percentage(nextCompleted, nextPlanned);
-    final durationChanged = plannedDuration != null ||
+    final durationChanged =
+        plannedDuration != null ||
         actualDuration != null ||
         completedDuration != null ||
         status != null;
@@ -181,27 +193,28 @@ class TimerSession {
       status: nextStatus,
       completionPercentage: percentage,
       noteId: noteId ?? this.noteId,
-      manuallyAdjusted: manuallyAdjusted ?? (this.manuallyAdjusted || durationChanged),
+      manuallyAdjusted:
+          manuallyAdjusted ?? (this.manuallyAdjusted || durationChanged),
       createdAt: createdAt,
       updatedAt: updatedAt ?? DateTime.now().toUtc(),
     );
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'session_type': sessionType.name,
-        'preset_id': presetId,
-        'start_time': DateUtilsX.utcIso(start),
-        'end_time': end == null ? null : DateUtilsX.utcIso(end!),
-        'planned_duration': plannedDuration,
-        'actual_duration': actualDuration,
-        'completed_duration': completedDuration,
-        'status': status.name,
-        'completion_percentage': completionPercentage,
-        'manually_adjusted': manuallyAdjusted ? 1 : 0,
-        'created_at': DateUtilsX.utcIso(createdAt),
-        'updated_at': DateUtilsX.utcIso(updatedAt),
-      };
+    'id': id,
+    'session_type': sessionType.name,
+    'preset_id': presetId,
+    'start_time': DateUtilsX.utcIso(start),
+    'end_time': end == null ? null : DateUtilsX.utcIso(end!),
+    'planned_duration': plannedDuration,
+    'actual_duration': actualDuration,
+    'completed_duration': completedDuration,
+    'status': status.name,
+    'completion_percentage': completionPercentage,
+    'manually_adjusted': manuallyAdjusted ? 1 : 0,
+    'created_at': DateUtilsX.utcIso(createdAt),
+    'updated_at': DateUtilsX.utcIso(updatedAt),
+  };
 
   factory TimerSession.fromMap(Map<String, Object?> map) {
     final planned = (map['planned_duration'] as num?)?.toInt() ?? 0;
@@ -215,7 +228,9 @@ class TimerSession {
       sessionType: SessionType.fromString(map['session_type'] as String?),
       presetId: map['preset_id'] as String?,
       start: DateUtilsX.parseUtc(
-          map['start_time'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['start_time'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
       end: DateUtilsX.tryParseUtc(map['end_time'] as String?),
       plannedDuration: planned,
       actualDuration: actual,
@@ -224,14 +239,18 @@ class TimerSession {
       completionPercentage: map['completion_percentage'] != null
           ? (map['completion_percentage'] as num).toDouble().clamp(0.0, 100.0)
           : (status == SessionStatus.completed
-              ? 100.0
-              : DurationUtilsX.percentage(completed, planned)),
+                ? 100.0
+                : DurationUtilsX.percentage(completed, planned)),
       noteId: map['note_id'] as String?,
       manuallyAdjusted: (map['manually_adjusted'] as num?)?.toInt() == 1,
       createdAt: DateUtilsX.parseUtc(
-          map['created_at'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['created_at'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
       updatedAt: DateUtilsX.parseUtc(
-          map['updated_at'] as String? ?? DateTime.now().toUtc().toIso8601String()),
+        map['updated_at'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ),
     );
   }
 }

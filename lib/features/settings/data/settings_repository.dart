@@ -31,7 +31,10 @@ class SettingsRepository {
     return settings;
   }
 
-  Future<AppSettings> patch(AppSettings current, AppSettings Function(AppSettings) update) {
+  Future<AppSettings> patch(
+    AppSettings current,
+    AppSettings Function(AppSettings) update,
+  ) {
     final next = update(current);
     return save(next);
   }
@@ -41,8 +44,11 @@ class SettingsRepository {
   Future<void> setSetting(String key, String value) =>
       _db.saveSetting(key, value);
 
-  Future<void> deleteSetting(String key) =>
-      _db.delete('app_settings', where: 'setting_key = ?', whereArgs: <Object?>[key]);
+  Future<void> deleteSetting(String key) => _db.delete(
+    'app_settings',
+    where: 'setting_key = ?',
+    whereArgs: <Object?>[key],
+  );
 
   Future<bool> isOnboardingCompleted() async {
     final prefs = await _preferences;

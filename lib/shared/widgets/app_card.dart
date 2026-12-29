@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -51,12 +51,25 @@ class _AppCardState extends State<AppCard> {
       final decoration = BoxDecoration(
         color: widget.color ?? Theme.of(context).colorScheme.surface,
         borderRadius: radius,
-        border: Border.all(color: widget.borderColor ?? palette.border, width: 1),
+        border: Border.all(
+          color: widget.borderColor ?? palette.border,
+          width: 1,
+        ),
         boxShadow: widget.shadow
-            ? <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: 18, offset: const Offset(0, 6))]
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: palette.shadow,
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ]
             : null,
       );
-      final body = Container(decoration: decoration, padding: widget.padding, child: widget.child);
+      final body = Container(
+        decoration: decoration,
+        padding: widget.padding,
+        child: widget.child,
+      );
       if (widget.onTap == null) return body;
       return Material(
         color: Colors.transparent,
@@ -69,7 +82,9 @@ class _AppCardState extends State<AppCard> {
       opacity: isDark ? 0.34 : 0.52,
       tint: widget.color,
     );
-    final border = widget.borderColor ?? GlassTokens.borderColor(context, dark: 0.10, light: 0.38);
+    final border =
+        widget.borderColor ??
+        GlassTokens.borderColor(context, dark: 0.10, light: 0.38);
 
     Widget surface = Container(
       padding: widget.padding,
@@ -79,13 +94,21 @@ class _AppCardState extends State<AppCard> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            fill.withValues(alpha: (fill.a + (isDark ? 0.05 : 0.08)).clamp(0.0, 1.0)),
-            fill.withValues(alpha: (fill.a * (isDark ? 0.90 : 0.96)).clamp(0.0, 1.0)),
+            fill.withValues(
+              alpha: (fill.a + (isDark ? 0.05 : 0.08)).clamp(0.0, 1.0),
+            ),
+            fill.withValues(
+              alpha: (fill.a * (isDark ? 0.90 : 0.96)).clamp(0.0, 1.0),
+            ),
           ],
         ),
         border: Border.all(color: border, width: 1),
         boxShadow: widget.shadow
-            ? GlassTokens.shadows(context, glow: widget.glow, glowColor: widget.glowColor)
+            ? GlassTokens.shadows(
+                context,
+                glow: widget.glow,
+                glowColor: widget.glowColor,
+              )
             : null,
       ),
       child: widget.child,

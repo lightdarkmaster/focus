@@ -38,9 +38,15 @@ abstract final class DateUtilsX {
   static DateTime utcStartOfLocalDay(DateTime localDay) =>
       DateTime(localDay.year, localDay.month, localDay.day).toUtc();
 
-  static DateTime utcEndOfLocalDay(DateTime localDay) =>
-      DateTime(localDay.year, localDay.month, localDay.day, 23, 59, 59, 999)
-          .toUtc();
+  static DateTime utcEndOfLocalDay(DateTime localDay) => DateTime(
+    localDay.year,
+    localDay.month,
+    localDay.day,
+    23,
+    59,
+    59,
+    999,
+  ).toUtc();
 
   static String formatReadableDate(DateTime local) =>
       _readableDate.format(local);

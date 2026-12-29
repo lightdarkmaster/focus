@@ -321,10 +321,16 @@ class TimerController extends Notifier<TimerUiState> {
 
     var settings = _settings;
     if (finalStatus == SessionStatus.completed && active.sessionType.isFocus) {
+<<<<<<< HEAD
       await ref
           .read(appSettingsProvider.notifier)
           .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
       settings = _settings;
+=======
+      settings = await ref
+          .read(appSettingsProvider.notifier)
+          .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
+>>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
     }
 
     state = state.copyWith(

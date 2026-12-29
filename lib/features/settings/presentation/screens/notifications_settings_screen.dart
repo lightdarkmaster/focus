@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,10 +45,9 @@ class NotificationsSettingsScreen extends ConsumerWidget {
                       }
                     }
                     await notifier.patch(
-                        (s) => s.copyWith(notificationsEnabled: value));
-                    await ref
-                        .read(timerControllerProvider.notifier)
-                        .refresh();
+                      (s) => s.copyWith(notificationsEnabled: value),
+                    );
+                    await ref.read(timerControllerProvider.notifier).refresh();
                   },
                 ),
                 SettingsTile(
@@ -58,10 +57,9 @@ class NotificationsSettingsScreen extends ConsumerWidget {
                   switchValue: settings.completionNotifications,
                   onSwitchChanged: (value) async {
                     await notifier.patch(
-                        (s) => s.copyWith(completionNotifications: value));
-                    await ref
-                        .read(timerControllerProvider.notifier)
-                        .refresh();
+                      (s) => s.copyWith(completionNotifications: value),
+                    );
+                    await ref.read(timerControllerProvider.notifier).refresh();
                   },
                 ),
                 SettingsTile(
@@ -70,7 +68,8 @@ class NotificationsSettingsScreen extends ConsumerWidget {
                   subtitle: 'Celebrate once you hit your daily target',
                   switchValue: settings.dailyGoalNotifications,
                   onSwitchChanged: (value) => notifier.patch(
-                      (s) => s.copyWith(dailyGoalNotifications: value)),
+                    (s) => s.copyWith(dailyGoalNotifications: value),
+                  ),
                   isLast: true,
                 ),
               ],
@@ -125,4 +124,3 @@ class NotificationsSettingsScreen extends ConsumerWidget {
     );
   }
 }
-

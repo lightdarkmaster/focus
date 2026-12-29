@@ -53,12 +53,16 @@ class SessionDetailScreen extends ConsumerWidget {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        Icon(LucideIcons.flame,
-                            color: theme.colorScheme.primary),
+                        Icon(
+                          LucideIcons.flame,
+                          color: theme.colorScheme.primary,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(session.sessionType.label,
-                              style: theme.textTheme.titleLarge),
+                          child: Text(
+                            session.sessionType.label,
+                            style: theme.textTheme.titleLarge,
+                          ),
                         ),
                         StatusBadge(status: session.status),
                       ],
@@ -66,7 +70,9 @@ class SessionDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
                     Text(
                       DurationUtilsX.clock(session.completedDuration),
-                      style: theme.textTheme.displayLarge?.copyWith(fontSize: 42),
+                      style: theme.textTheme.displayLarge?.copyWith(
+                        fontSize: 42,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -79,7 +85,9 @@ class SessionDetailScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(6),
                       child: LinearProgressIndicator(
                         value: (session.completionPercentage / 100).clamp(
-                            0.0, 1.0),
+                          0.0,
+                          1.0,
+                        ),
                         minHeight: 7,
                         backgroundColor: AppPalette.of(context).border,
                         valueColor: AlwaysStoppedAnimation<Color>(
@@ -97,22 +105,29 @@ class SessionDetailScreen extends ConsumerWidget {
                   children: <Widget>[
                     Text('Details', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 12),
-                    _Row('Date',
-                        DateUtilsX.formatShortDate(session.localStart!)),
-                    _Row('Started',
-                        DateUtilsX.formatTime(session.localStart!)),
+                    _Row(
+                      'Date',
+                      DateUtilsX.formatShortDate(session.localStart!),
+                    ),
+                    _Row('Started', DateUtilsX.formatTime(session.localStart!)),
                     _Row(
                       'Ended',
                       session.localEnd == null
                           ? '—'
                           : DateUtilsX.formatTime(session.localEnd!),
                     ),
-                    _Row('Credited focus',
-                        DurationUtilsX.compact(session.completedDuration)),
-                    _Row('Planned',
-                        DurationUtilsX.compact(session.plannedDuration)),
-                    _Row('Manually adjusted',
-                        session.manuallyAdjusted ? 'Yes' : 'No'),
+                    _Row(
+                      'Credited focus',
+                      DurationUtilsX.compact(session.completedDuration),
+                    ),
+                    _Row(
+                      'Planned',
+                      DurationUtilsX.compact(session.plannedDuration),
+                    ),
+                    _Row(
+                      'Manually adjusted',
+                      session.manuallyAdjusted ? 'Yes' : 'No',
+                    ),
                   ],
                 ),
               ),
@@ -130,20 +145,26 @@ class SessionDetailScreen extends ConsumerWidget {
                         children: <Widget>[
                           Row(
                             children: <Widget>[
-                              Icon(LucideIcons.stickyNote,
-                                  size: 18,
-                                  color: theme.colorScheme.primary),
+                              Icon(
+                                LucideIcons.stickyNote,
+                                size: 18,
+                                color: theme.colorScheme.primary,
+                              ),
                               const SizedBox(width: 8),
-                              Text('Session note',
-                                  style: theme.textTheme.titleSmall),
+                              Text(
+                                'Session note',
+                                style: theme.textTheme.titleSmall,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 10),
                           Text(note.title, style: theme.textTheme.titleMedium),
                           if (note.excerpt.isNotEmpty) ...<Widget>[
                             const SizedBox(height: 6),
-                            Text(note.excerpt,
-                                style: theme.textTheme.bodyMedium),
+                            Text(
+                              note.excerpt,
+                              style: theme.textTheme.bodyMedium,
+                            ),
                           ],
                         ],
                       ),
@@ -168,8 +189,7 @@ class SessionDetailScreen extends ConsumerWidget {
                         final confirmed = await showConfirmDialog(
                           context,
                           title: 'Delete session?',
-                          message:
-                              'This cannot be undone. Daily statistics will be recalculated.',
+                          message: 'This cannot be undone. Daily statistics will be recalculated.',
                         );
                         if (confirmed && context.mounted) {
                           await ref
@@ -178,10 +198,15 @@ class SessionDetailScreen extends ConsumerWidget {
                           if (context.mounted) context.pop();
                         }
                       },
-                      icon: Icon(LucideIcons.trash2,
-                          size: 17, color: AppPalette.of(context).error),
-                      label: Text('Delete',
-                          style: TextStyle(color: AppPalette.of(context).error)),
+                      icon: Icon(
+                        LucideIcons.trash2,
+                        size: 17,
+                        color: AppPalette.of(context).error,
+                      ),
+                      label: Text(
+                        'Delete',
+                        style: TextStyle(color: AppPalette.of(context).error),
+                      ),
                     ),
                   ),
                 ],
@@ -211,12 +236,12 @@ class _Row extends StatelessWidget {
           const Spacer(),
           Text(
             value,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
     );
   }
 }
-

@@ -70,7 +70,9 @@ abstract final class ProductivityService {
         continue;
       }
       final key = DateUtilsX.dateKey(session.start.toLocal());
-      final duration = session.completedDuration < 0 ? 0 : session.completedDuration;
+      final duration = session.completedDuration < 0
+          ? 0
+          : session.completedDuration;
       if (session.sessionType.isFocus) {
         totalFocus += duration;
         focusByDay[key] = (focusByDay[key] ?? 0) + duration;
@@ -188,9 +190,11 @@ abstract final class ProductivityService {
   ) {
     final currentWeekStart = DateUtilsX.startOfWeek(today, startWeekday);
     return List.generate(6, (index) {
-      final weekStart =
-          DateUtilsX.addDays(currentWeekStart, -7 * (5 - index));
-      final keys = DateUtilsX.dateKeysInRange(weekStart, DateUtilsX.addDays(weekStart, 6));
+      final weekStart = DateUtilsX.addDays(currentWeekStart, -7 * (5 - index));
+      final keys = DateUtilsX.dateKeysInRange(
+        weekStart,
+        DateUtilsX.addDays(weekStart, 6),
+      );
       var focus = 0;
       var breakSeconds = 0;
       for (final key in keys) {

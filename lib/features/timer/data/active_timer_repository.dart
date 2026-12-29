@@ -26,6 +26,5 @@ class ActiveTimerRepository {
   Future<void> save(ActiveTimerState state) =>
       _db.saveSetting(AppConstants.keyActiveTimerState, state.toJson());
 
-  Future<void> clear() =>
-      _db.saveSetting(AppConstants.keyActiveTimerState, '');
+  Future<void> clear() => _db.saveSetting(AppConstants.keyActiveTimerState, '');
 }

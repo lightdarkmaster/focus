@@ -76,15 +76,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 hintText: 'Search sessions or dates',
                 prefixIcon: const Icon(LucideIcons.search, size: 18),
                 border: const OutlineInputBorder(),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(LucideIcons.x, size: 18),
                         onPressed: () {
                           _searchController.clear();
-                          ref.read(sessionHistoryProvider.notifier).setFilter(
-                              filter.copyWith(search: ''));
+                          ref
+                              .read(sessionHistoryProvider.notifier)
+                              .setFilter(filter.copyWith(search: ''));
                         },
                       )
                     : null,
@@ -125,7 +128,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         filter.customStart == null || filter.customEnd == null
                             ? 'Pick range'
                             : '${DateUtilsX.formatShortDate(filter.customStart!)} – '
-                                '${DateUtilsX.formatShortDate(filter.customEnd!)}',
+                                  '${DateUtilsX.formatShortDate(filter.customEnd!)}',
                       ),
                     ),
                   ),
@@ -138,13 +141,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 SegmentedButton<SessionKindFilter>(
                   segments: const <ButtonSegment<SessionKindFilter>>[
                     ButtonSegment(
-                        value: SessionKindFilter.all, label: Text('All')),
+                      value: SessionKindFilter.all,
+                      label: Text('All'),
+                    ),
                     ButtonSegment(
-                        value: SessionKindFilter.focusOnly,
-                        label: Text('Focus')),
+                      value: SessionKindFilter.focusOnly,
+                      label: Text('Focus'),
+                    ),
                     ButtonSegment(
-                        value: SessionKindFilter.breaksOnly,
-                        label: Text('Breaks')),
+                      value: SessionKindFilter.breaksOnly,
+                      label: Text('Breaks'),
+                    ),
                   ],
                   selected: <SessionKindFilter>{filter.kind},
                   onSelectionChanged: (selection) => ref
@@ -187,8 +194,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               EmptyState(
                 icon: LucideIcons.history,
                 title: 'Nothing here yet',
-                message:
-                    'Try another date range, or light a candle to create your first session.',
+                message: 'Try another date range, or light a candle to create your first session.',
               )
             else
               ...grouped.entries.map((entry) {
@@ -200,15 +206,21 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     SectionHeader(
-                      title: DateUtilsX.relativeDayLabel(entry.key, DateTime.now()),
-                      subtitle: '${entry.value.length} sessions · '
+                      title: DateUtilsX.relativeDayLabel(
+                        entry.key,
+                        DateTime.now(),
+                      ),
+                      subtitle:
+                          '${entry.value.length} sessions · '
                           '${DurationUtilsX.compact(dayFocus)} focus',
                     ),
                     const SizedBox(height: 10),
-                    ...entry.value.map((session) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _SessionTile(session: session),
-                        )),
+                    ...entry.value.map(
+                      (session) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _SessionTile(session: session),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                   ],
                 );
@@ -220,7 +232,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   Future<void> _pickCustomRange(
-      BuildContext context, HistoryFilter filter) async {
+    BuildContext context,
+    HistoryFilter filter,
+  ) async {
     final now = DateTime.now();
     final start = await showDateRangePicker(
       context: context,
@@ -231,11 +245,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           : null,
     );
     if (start == null || !mounted) return;
-    ref.read(sessionHistoryProvider.notifier).setFilter(filter.copyWith(
-          range: HistoryRange.custom,
-          customStart: start.start,
-          customEnd: start.end,
-        ));
+    ref
+        .read(sessionHistoryProvider.notifier)
+        .setFilter(
+          filter.copyWith(
+            range: HistoryRange.custom,
+            customStart: start.start,
+            customEnd: start.end,
+          ),
+        );
   }
 }
 
@@ -274,17 +292,25 @@ class _SessionTile extends ConsumerWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Text(session.sessionType.shortLabel,
-                        style: theme.textTheme.titleSmall),
+                    Text(
+                      session.sessionType.shortLabel,
+                      style: theme.textTheme.titleSmall,
+                    ),
                     if (session.noteId != null) ...<Widget>[
                       const SizedBox(width: 6),
-                      Icon(LucideIcons.stickyNote,
-                          size: 13, color: theme.textTheme.bodySmall?.color),
+                      Icon(
+                        LucideIcons.stickyNote,
+                        size: 13,
+                        color: theme.textTheme.bodySmall?.color,
+                      ),
                     ],
                     if (session.manuallyAdjusted) ...<Widget>[
                       const SizedBox(width: 6),
-                      Icon(LucideIcons.pencil,
-                          size: 12, color: theme.textTheme.bodySmall?.color),
+                      Icon(
+                        LucideIcons.pencil,
+                        size: 12,
+                        color: theme.textTheme.bodySmall?.color,
+                      ),
                     ],
                   ],
                 ),
@@ -309,8 +335,7 @@ class _SessionTile extends ConsumerWidget {
                 final confirmed = await showConfirmDialog(
                   context,
                   title: 'Delete session?',
-                  message:
-                      'This session will be removed from history and statistics.',
+                  message: 'This session will be removed from history and statistics.',
                 );
                 if (confirmed) {
                   await ref
@@ -329,4 +354,3 @@ class _SessionTile extends ConsumerWidget {
     );
   }
 }
-

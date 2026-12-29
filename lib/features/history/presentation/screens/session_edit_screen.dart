@@ -46,8 +46,9 @@ class _SessionEditScreenState extends ConsumerState<SessionEditScreen> {
       _loaded = true;
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final session =
-            await ref.read(sessionByIdProvider(widget.sessionId).future);
+        final session = await ref.read(
+          sessionByIdProvider(widget.sessionId).future,
+        );
         if (session == null || !mounted) {
           if (mounted) context.pop();
           return;
@@ -71,9 +72,12 @@ class _SessionEditScreenState extends ConsumerState<SessionEditScreen> {
     // Keep the exact seconds unless the slider was actually moved.
     int seconds(int minutes, int exact) =>
         minutes == (exact / 60).round() ? exact : minutes * 60;
-    final completedSeconds =
-        seconds(_completedMinutes, original.completedDuration);
-    final end = _status == SessionStatus.completed ||
+    final completedSeconds = seconds(
+      _completedMinutes,
+      original.completedDuration,
+    );
+    final end =
+        _status == SessionStatus.completed ||
             _status == SessionStatus.interrupted
         ? original.start.add(Duration(seconds: completedSeconds))
         : original.end;
@@ -130,18 +134,19 @@ class _SessionEditScreenState extends ConsumerState<SessionEditScreen> {
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
-                        children: <SessionStatus>[
-                          SessionStatus.completed,
-                          SessionStatus.interrupted,
-                          SessionStatus.cancelled,
-                        ].map((status) {
-                          return ChoiceChip(
-                            label: Text(status.label),
-                            selected: _status == status,
-                            onSelected: (_) =>
-                                setState(() => _status = status),
-                          );
-                        }).toList(),
+                        children:
+                            <SessionStatus>[
+                              SessionStatus.completed,
+                              SessionStatus.interrupted,
+                              SessionStatus.cancelled,
+                            ].map((status) {
+                              return ChoiceChip(
+                                label: Text(status.label),
+                                selected: _status == status,
+                                onSelected: (_) =>
+                                    setState(() => _status = status),
+                              );
+                            }).toList(),
                       ),
                     ],
                   ),
@@ -161,8 +166,7 @@ class _SessionEditScreenState extends ConsumerState<SessionEditScreen> {
                       _SliderRow(
                         label: 'Credited',
                         minutes: _completedMinutes,
-                        onChange: (v) =>
-                            setState(() => _completedMinutes = v),
+                        onChange: (v) => setState(() => _completedMinutes = v),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -210,10 +214,12 @@ class _SliderRow extends StatelessWidget {
           children: <Widget>[
             Text(label, style: theme.textTheme.bodyMedium),
             const Spacer(),
-            Text('$minutes min',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                )),
+            Text(
+              '$minutes min',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
           ],
         ),
         Slider(

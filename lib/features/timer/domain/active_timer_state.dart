@@ -58,22 +58,23 @@ class ActiveTimerState {
   }
 
   String toJson() => jsonEncode(<String, Object?>{
-        'sessionId': sessionId,
-        'sessionType': sessionType.name,
-        'plannedDuration': plannedDuration,
-        'startTime': DateUtilsX.utcIso(startTime),
-        'segmentStartedAt': DateUtilsX.utcIso(segmentStartedAt),
-        'accumulatedElapsedSeconds': accumulatedElapsedSeconds,
-        'pauseTime': pauseTime == null ? null : DateUtilsX.utcIso(pauseTime!),
-        'status': status.name,
-        'presetId': presetId,
-      });
+    'sessionId': sessionId,
+    'sessionType': sessionType.name,
+    'plannedDuration': plannedDuration,
+    'startTime': DateUtilsX.utcIso(startTime),
+    'segmentStartedAt': DateUtilsX.utcIso(segmentStartedAt),
+    'accumulatedElapsedSeconds': accumulatedElapsedSeconds,
+    'pauseTime': pauseTime == null ? null : DateUtilsX.utcIso(pauseTime!),
+    'status': status.name,
+    'presetId': presetId,
+  });
 
   factory ActiveTimerState.fromJson(String source) {
     final map = jsonDecode(source) as Map<String, dynamic>;
     final start = DateUtilsX.parseUtc(map['startTime'] as String? ?? '');
     final segment = DateUtilsX.parseUtc(
-        map['segmentStartedAt'] as String? ?? map['startTime'] as String? ?? '');
+      map['segmentStartedAt'] as String? ?? map['startTime'] as String? ?? '',
+    );
     return ActiveTimerState(
       sessionId: map['sessionId'] as String? ?? '',
       sessionType: SessionType.fromString(map['sessionType'] as String?),
