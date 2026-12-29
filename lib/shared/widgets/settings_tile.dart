@@ -32,65 +32,77 @@ class SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = AppPalette.of(context);
-    final content = Row(
-      children: <Widget>[
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 18, color: theme.colorScheme.primary),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final valueMaxWidth = constraints.maxWidth * 0.42;
+        return Row(
+          children: <Widget>[
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              if (subtitle != null) ...<Widget>[
-                const SizedBox(height: 2),
-                Text(subtitle!, style: theme.textTheme.bodySmall),
-              ],
-            ],
-          ),
-        ),
-        if (switchValue != null)
-          Switch(value: switchValue!, onChanged: onSwitchChanged)
-        else if (trailing != null)
-          trailing!
-        else if (value != null)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                value!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Icon(icon, size: 18, color: theme.colorScheme.primary),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
+                  ),
+                  if (subtitle != null) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(subtitle!, style: theme.textTheme.bodySmall),
+                  ],
+                ],
               ),
-              if (onTap != null) ...<Widget>[
-                const SizedBox(width: 6),
-                Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
-                  color: theme.textTheme.bodySmall?.color,
+            ),
+            if (switchValue != null)
+              Switch(value: switchValue!, onChanged: onSwitchChanged)
+            else if (trailing != null)
+              trailing!
+            else if (value != null)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: valueMaxWidth),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        value!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (onTap != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      Icon(
+                        LucideIcons.chevronRight,
+                        size: 18,
+                        color: theme.textTheme.bodySmall?.color,
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ],
-          )
-        else if (onTap != null)
-          Icon(
-            LucideIcons.chevronRight,
-            size: 18,
-            color: theme.textTheme.bodySmall?.color,
-          ),
-      ],
+              )
+            else if (onTap != null)
+              Icon(
+                LucideIcons.chevronRight,
+                size: 18,
+                color: theme.textTheme.bodySmall?.color,
+              ),
+          ],
+        );
+      },
     );
 
     final padded = Padding(

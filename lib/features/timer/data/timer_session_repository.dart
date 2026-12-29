@@ -253,7 +253,8 @@ class TimerSessionRepository {
     final end = DateUtilsX.utcIso(DateUtilsX.utcEndOfLocalDay(localDay));
     final rows = await _db.rawQuery(
       '''
-      SELECT session_type, status, completed_duration, planned_duration
+      SELECT session_type, status, completed_duration, planned_duration,
+             actual_duration
       FROM timer_sessions
       WHERE start_time >= ? AND start_time <= ?
       ''',

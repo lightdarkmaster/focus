@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -144,7 +144,6 @@ class CandleVisualTheme {
           tableShadow: Color(0xFF182018),
         );
     }
-    throw ArgumentError.value(style, 'style', 'Unsupported candle theme');
   }
 
   CandleVisualTheme forSession(SessionType type) {

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focus/core/constants/app_constants.dart';
@@ -9,6 +10,14 @@ import 'package:focus/features/timer/presentation/timer_providers.dart';
 import 'package:focus/shared/providers/app_providers.dart';
 
 import 'test_helpers.dart';
+
+class _SlowCancelNotificationService extends FakeNotificationService {
+  @override
+  Future<void> cancel(int id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await super.cancel(id);
+  }
+}
 
 void main() {
   setUpAll(initTestSqlite);
@@ -87,6 +96,7 @@ void main() {
     await controller.initialize();
 
     final state = second.container.read(timerControllerProvider);
+    expect(state.initializing, isFalse);
     expect(state.hasActive, isFalse);
     expect(state.lastCompleted?.id, 'expired-session');
     expect(state.lastCompleted?.status, SessionStatus.completed);
@@ -100,6 +110,63 @@ void main() {
     await controller.initialize();
     expect((await TimerSessionRepository(second.db).getAll()).length, 1);
     await second.db.close();
+  });
+
+  test('initialize runs restore/setup work only once', () async {
+    final harness = await createHarness();
+    addTearDown(harness.dispose);
+    await harness.container.read(sharedPreferencesProvider.future);
+    final notifications = harness.container.read(
+      notificationServiceProvider,
+    ) as FakeNotificationService;
+    final controller = harness.container.read(timerControllerProvider.notifier);
+    await controller.initialize();
+    final setupCalls = notifications.calls
+        .where((c) => c == 'initialize')
+        .length;
+    expect(setupCalls, 1);
+
+    await controller.initialize();
+    await controller.handleLifecycle(AppLifecycleState.resumed);
+    expect(
+      notifications.calls.where((c) => c == 'initialize').length,
+      setupCalls,
+    );
+  });
+
+  test('concurrent completion triggers finalize exactly once', () async {
+    final notifications = _SlowCancelNotificationService();
+    final harness = await createHarness(notifications: notifications);
+    addTearDown(harness.dispose);
+    await harness.container.read(sharedPreferencesProvider.future);
+    await harness.container.read(appSettingsProvider.notifier).load();
+    final controller = harness.container.read(timerControllerProvider.notifier);
+
+    await controller.start(plannedSeconds: 1);
+    await Future<void>.delayed(const Duration(milliseconds: 1050));
+    // The ticker has started finalizing; simulate a lifecycle resume and
+    // manual refresh landing in the same window.
+    await Future.wait(<Future<void>>[
+      controller.refresh(),
+      controller.refresh(),
+    ]);
+    final deadline = DateTime.now().add(const Duration(seconds: 8));
+    while (harness.container.read(timerControllerProvider).hasActive &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+
+    expect(harness.container.read(appSettingsProvider).focusCycleCount, 1);
+    expect(
+      notifications.calls
+          .where(
+            (c) => c.startsWith(
+              'show:${AppConstants.sessionCompletionNotificationId}',
+            ),
+          )
+          .length,
+      1,
+    );
   });
 
   test('paused time is not counted after a restart', () async {

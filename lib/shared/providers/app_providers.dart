@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focus/core/database/app_database.dart';
 import 'package:focus/core/services/export_service.dart';
+import 'package:focus/core/services/keep_screen_on_service.dart';
 import 'package:focus/core/services/notification_service.dart';
 import 'package:focus/features/notes/data/notes_repository.dart';
 import 'package:focus/features/presets/data/presets_repository.dart';
@@ -62,6 +63,10 @@ final activeTimerRepositoryProvider = Provider<ActiveTimerRepository>(
 
 final notificationServiceProvider = Provider<NotificationService>(
   (ref) => NotificationService(),
+);
+
+final keepScreenOnServiceProvider = Provider<KeepScreenOnService>(
+  (ref) => const KeepScreenOnService(),
 );
 
 final exportServiceProvider = Provider<ExportService>(

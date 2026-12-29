@@ -20,6 +20,9 @@ class DailyStatsCard extends ConsumerWidget {
     final percent = totals == null
         ? 0.0
         : DurationUtilsX.percentage(totals.today, goalSeconds);
+    // Grow stat tiles with the system font scale so two-line labels never clip.
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final tileHeight = 76 + (textScale - 1.0).clamp(0.0, 3.0) * 40;
 
     final items = <(IconData, String, String)>[
       (
@@ -38,9 +41,15 @@ class DailyStatsCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Today at a glance', style: theme.textTheme.titleMedium),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  'Today at a glance',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '${percent.round()}% of goal',
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -53,9 +62,9 @@ class DailyStatsCard extends ConsumerWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisExtent: 76,
+              mainAxisExtent: tileHeight,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
             ),

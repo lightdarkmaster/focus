@@ -159,17 +159,15 @@ class NotesRepository {
   /// Validates an imported note, rejecting malformed records.
   static Note parseImported(Map<String, Object?> map) {
     final now = DateUtilsX.utcIso(DateTime.now().toUtc());
+    bool flag(Object? value) =>
+        value == true || (value is num && value.toInt() == 1);
     final note = Note(
       id: map['id'] as String? ?? const Uuid().v4(),
       title: (map['title'] as String? ?? '').trim(),
       content: map['content'] as String? ?? '',
       category: NoteCategory.fromString(map['category'] as String?),
-      isFavorite:
-          (map['is_favorite'] as num?)?.toInt() == 1 ||
-          map['is_favorite'] == true,
-      isArchived:
-          (map['is_archived'] as num?)?.toInt() == 1 ||
-          map['is_archived'] == true,
+      isFavorite: flag(map['is_favorite']),
+      isArchived: flag(map['is_archived']),
       sessionId: map['session_id'] as String?,
       createdAt: DateUtilsX.parseUtc((map['created_at'] as String?) ?? now),
       updatedAt: DateUtilsX.parseUtc((map['updated_at'] as String?) ?? now),

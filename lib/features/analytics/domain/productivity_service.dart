@@ -59,6 +59,7 @@ abstract final class ProductivityService {
     final completedFocusDays = <String>{};
 
     var completedFocus = 0;
+    var completedFocusSeconds = 0;
     var longestFocus = 0;
     var totalFocus = 0;
     var totalBreak = 0;
@@ -78,6 +79,7 @@ abstract final class ProductivityService {
         focusByDay[key] = (focusByDay[key] ?? 0) + duration;
         if (session.status == SessionStatus.completed) {
           completedFocus++;
+          completedFocusSeconds += duration;
           completedFocusDays.add(key);
           if (duration > longestFocus) longestFocus = duration;
         }
@@ -87,7 +89,9 @@ abstract final class ProductivityService {
       }
     }
 
-    final average = completedFocus == 0 ? 0 : totalFocus ~/ completedFocus;
+    final average = completedFocus == 0
+        ? 0
+        : completedFocusSeconds ~/ completedFocus;
 
     String? bestKey;
     var bestSeconds = 0;

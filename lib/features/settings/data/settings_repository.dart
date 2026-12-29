@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 import 'package:focus/core/constants/app_constants.dart';
 import 'package:focus/core/database/app_database.dart';
@@ -26,8 +27,31 @@ class SettingsRepository {
 
   Future<AppSettings> save(AppSettings settings) async {
     // Only explicit keys are upserted; active_timer_state is managed separately.
+    // Nullable settings that were cleared must have their old rows removed,
+    // otherwise a reload resurrects the previous value.
     final entries = settings.toSettingEntries();
-    await _db.saveSettings(entries);
+    await _db.transaction((txn) async {
+      final now = DateTime.now().toUtc().toIso8601String();
+      for (final entry in entries.entries) {
+        await txn.insert('app_settings', <String, Object?>{
+          'setting_key': entry.key,
+          'setting_value': entry.value,
+          'updated_at': now,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      for (final key in <String>[
+        AppConstants.keyCustomAccentColor,
+        AppConstants.keyGoalNotifiedOn,
+      ]) {
+        if (!entries.containsKey(key)) {
+          await txn.delete(
+            'app_settings',
+            where: 'setting_key = ?',
+            whereArgs: <Object?>[key],
+          );
+        }
+      }
+    });
     return settings;
   }
 

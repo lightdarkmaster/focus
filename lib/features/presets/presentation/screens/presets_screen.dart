@@ -110,7 +110,11 @@ class PresetsScreen extends ConsumerWidget {
                               ],
                             ),
                             const SizedBox(height: 14),
-                            Row(
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 4,
+                              runSpacing: 4,
                               children: <Widget>[
                                 if (!isDefault)
                                   FilledButton.tonal(
@@ -137,7 +141,6 @@ class PresetsScreen extends ConsumerWidget {
                                           color: theme.colorScheme.primary,
                                         ),
                                   ),
-                                const Spacer(),
                                 if (!preset.isSystem) ...<Widget>[
                                   IconButton(
                                     tooltip: 'Edit',

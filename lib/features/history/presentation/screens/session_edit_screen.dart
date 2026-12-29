@@ -212,8 +212,14 @@ class _SliderRow extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text(label, style: theme.textTheme.bodyMedium),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               '$minutes min',
               style: theme.textTheme.titleSmall?.copyWith(

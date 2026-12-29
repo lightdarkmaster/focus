@@ -45,14 +45,19 @@ class TestHarness {
 
 /// Creates an isolated test database, mock preferences, and a no-op
 /// notification service so tests never touch platform channels.
-Future<TestHarness> createHarness({String? fileName}) async {
+Future<TestHarness> createHarness({
+  String? fileName,
+  NotificationService? notifications,
+}) async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
   final db = AppDatabase(fileName: fileName ?? 'test_${const Uuid().v4()}.db');
   await db.database;
   final container = ProviderContainer(
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
-      notificationServiceProvider.overrideWithValue(FakeNotificationService()),
+      notificationServiceProvider.overrideWithValue(
+        notifications ?? FakeNotificationService(),
+      ),
     ],
   );
   return TestHarness(db, container);

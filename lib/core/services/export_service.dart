@@ -129,16 +129,36 @@ class ExportService {
     if (raw['format'] != _format) {
       throw const FormatException('This is not a Candle Focus backup file.');
     }
-    final version = (raw['version'] as num?)?.toInt() ?? 0;
+    final rawVersion = raw['version'];
+    final int version;
+    if (rawVersion == null) {
+      version = 0;
+    } else if (rawVersion is num) {
+      version = rawVersion.toInt();
+    } else {
+      throw const FormatException('Backup version must be a number.');
+    }
+    if (version < 0) {
+      throw const FormatException('Backup version is invalid.');
+    }
     if (version > _version) {
       throw FormatException(
         'Backup version $version is newer than supported ($_version).',
       );
     }
 
-    final rawNotes = raw['notes'] as List<dynamic>? ?? <dynamic>[];
-    final rawSessions = raw['sessions'] as List<dynamic>? ?? <dynamic>[];
-    final rawPresets = raw['presets'] as List<dynamic>? ?? <dynamic>[];
+    List<dynamic> recordList(String key) {
+      final value = raw[key];
+      if (value == null) return <dynamic>[];
+      if (value is! List) {
+        throw FormatException('Backup field "$key" must be a list.');
+      }
+      return value;
+    }
+
+    final rawNotes = recordList('notes');
+    final rawSessions = recordList('sessions');
+    final rawPresets = recordList('presets');
 
     // Validate everything before touching the database.
     final notes = <Note>[];
@@ -146,7 +166,11 @@ class ExportService {
       if (entry is! Map<String, dynamic>) {
         throw const FormatException('Invalid note record in backup.');
       }
-      notes.add(NotesRepository.parseImported(entry));
+      try {
+        notes.add(NotesRepository.parseImported(entry));
+      } on TypeError {
+        throw const FormatException('Invalid note record in backup.');
+      }
     }
 
     final sessions = <TimerSession>[];
@@ -154,7 +178,12 @@ class ExportService {
       if (entry is! Map<String, dynamic>) {
         throw const FormatException('Invalid session record in backup.');
       }
-      final session = _parseImportedSession(entry);
+      final TimerSession session;
+      try {
+        session = _parseImportedSession(entry);
+      } on TypeError {
+        throw const FormatException('Invalid session record in backup.');
+      }
       if (session.id.isEmpty || session.plannedDuration < 0) {
         throw const FormatException(
           'Session record is missing required fields.',
@@ -168,25 +197,51 @@ class ExportService {
       if (entry is! Map<String, dynamic>) {
         throw const FormatException('Invalid preset record in backup.');
       }
-      final preset = TimerPreset.fromMap(entry);
+      final TimerPreset preset;
+      try {
+        preset = TimerPreset.fromMap(entry);
+      } on TypeError {
+        throw const FormatException('Invalid preset record in backup.');
+      }
       if (preset.isSystem) continue; // System presets are managed locally.
       final error = preset.validate();
       if (error != null) throw FormatException('Invalid preset: $error');
       presets.add(preset);
     }
 
-    final conflict = replaceExisting
-        ? ConflictAlgorithm.replace
-        : ConflictAlgorithm.ignore;
+    var importedNotes = 0;
+    var importedSessions = 0;
+    var importedPresets = 0;
 
     await _db.transaction((txn) async {
+      // Use update-then-insert instead of SQLite REPLACE: REPLACE deletes the
+      // conflicting row first, which fires ON DELETE SET NULL and detaches
+      // notes/other sessions that still reference the replaced record.
+      Future<bool> upsert(String table, Map<String, Object?> values) async {
+        if (replaceExisting) {
+          final updated = await txn.update(
+            table,
+            values,
+            where: 'id = ?',
+            whereArgs: <Object?>[values['id']],
+          );
+          if (updated > 0) return true;
+          await txn.insert(table, values);
+          return true;
+        }
+        final rowId = await txn.insert(
+          table,
+          values,
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+        return rowId > 0;
+      }
+
       // Sessions must be inserted before notes because notes reference sessions.
       for (final preset in presets) {
-        await txn.insert(
-          'timer_presets',
-          preset.toMap(),
-          conflictAlgorithm: conflict,
-        );
+        if (await upsert('timer_presets', preset.toMap())) {
+          importedPresets++;
+        }
       }
       // Drop references to rows that neither the backup nor this device has,
       // otherwise one dangling foreign key aborts the whole import.
@@ -200,7 +255,9 @@ class ExportService {
         if (!presetIds.contains(values['preset_id'])) {
           values['preset_id'] = null;
         }
-        await txn.insert('timer_sessions', values, conflictAlgorithm: conflict);
+        if (await upsert('timer_sessions', values)) {
+          importedSessions++;
+        }
       }
       final sessionIds = await ids('timer_sessions');
       for (final note in notes) {
@@ -208,7 +265,9 @@ class ExportService {
         if (!sessionIds.contains(values['session_id'])) {
           values['session_id'] = null;
         }
-        await txn.insert('notes', values, conflictAlgorithm: conflict);
+        if (await upsert('notes', values)) {
+          importedNotes++;
+        }
       }
       if (replaceExisting && raw['settings'] is Map) {
         final entries = Map<String, dynamic>.from(raw['settings'] as Map);
@@ -217,20 +276,29 @@ class ExportService {
               entry.key == AppConstants.keyActiveTimerState) {
             continue;
           }
-          await txn.insert('app_settings', <String, Object?>{
+          final value = <String, Object?>{
             'setting_key': entry.key,
             'setting_value': entry.value,
             'updated_at': DateUtilsX.utcIso(DateTime.now().toUtc()),
-          }, conflictAlgorithm: ConflictAlgorithm.replace);
+          };
+          final updated = await txn.update(
+            'app_settings',
+            value,
+            where: 'setting_key = ?',
+            whereArgs: <Object?>[entry.key],
+          );
+          if (updated == 0) {
+            await txn.insert('app_settings', value);
+          }
         }
       }
     });
 
     await _sessionsRepo.recalculateAllStatistics();
     return ImportResult(
-      notes: notes.length,
-      sessions: sessions.length,
-      presets: presets.length,
+      notes: importedNotes,
+      sessions: importedSessions,
+      presets: importedPresets,
     );
   }
 

@@ -31,11 +31,6 @@ abstract final class AppTheme {
     amoled: amoled,
   );
 
-<<<<<<< HEAD
-  static ThemeData _build({required bool isDark}) {
-    final background = isDark
-        ? AppColors.darkBackground
-=======
   static ThemeData _build({
     required bool isDark,
     Color? accent,
@@ -45,18 +40,10 @@ abstract final class AppTheme {
   }) {
     final background = isDark
         ? (amoled ? const Color(0xFF000000) : AppColors.darkBackground)
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         : AppColors.lightBackground;
     final secondaryBackground = isDark
         ? AppColors.darkSecondaryBackground
         : AppColors.lightSecondaryBackground;
-<<<<<<< HEAD
-    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
-    final secondary = isDark
-        ? AppColors.darkSecondary
-        : AppColors.lightSecondary;
-=======
     final surface = isDark
         ? (amoled ? const Color(0xFF0A0A0A) : AppColors.darkSurface)
         : AppColors.lightSurface;
@@ -65,7 +52,6 @@ abstract final class AppTheme {
     final secondary = accent != null
         ? Color.lerp(accent, isDark ? Colors.white : Colors.black, 0.15)!
         : (isDark ? AppColors.darkSecondary : AppColors.lightSecondary);
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
     final text = isDark ? AppColors.darkText : AppColors.lightText;
     final muted = isDark ? AppColors.darkMutedText : AppColors.lightMutedText;
     final success = isDark ? AppColors.darkSuccess : AppColors.lightSuccess;
@@ -88,8 +74,7 @@ abstract final class AppTheme {
       border: isDark
           ? Colors.white.withValues(alpha: 0.08)
           : AppColors.lightText.withValues(alpha: 0.09),
-      candleGlow: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-          .withValues(alpha: isDark ? 0.28 : 0.16),
+      candleGlow: primary.withValues(alpha: isDark ? 0.28 : 0.16),
       shadow: isDark
           ? Colors.black.withValues(alpha: 0.32)
           : AppColors.lightText.withValues(alpha: 0.08),
@@ -125,13 +110,9 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-<<<<<<< HEAD
-        fillColor: secondaryBackground,
-=======
         fillColor: isDark
             ? Colors.white.withValues(alpha: 0.06)
             : Colors.white.withValues(alpha: 0.62),
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
@@ -180,8 +161,6 @@ abstract final class AppTheme {
           ),
         ),
       ),
-<<<<<<< HEAD
-=======
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primary,
@@ -190,7 +169,6 @@ abstract final class AppTheme {
           ),
         ),
       ),
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: text),
       ),
@@ -205,14 +183,11 @@ abstract final class AppTheme {
               ? primary
               : secondaryBackground,
         ),
-<<<<<<< HEAD
-=======
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? primary.withValues(alpha: 0.0)
               : palette.border,
         ),
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: primary,
@@ -254,7 +229,12 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.build(text, muted).titleLarge,
+        titleTextStyle: AppTypography.build(
+          text,
+          muted,
+          fontFamily: fontFamily,
+          scale: textScale,
+        ).titleLarge,
         systemOverlayStyle: isDark
             ? SystemUiOverlayStyle.light.copyWith(
                 statusBarColor: Colors.transparent,
@@ -266,33 +246,33 @@ abstract final class AppTheme {
               ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-<<<<<<< HEAD
-        backgroundColor: surface,
-=======
         backgroundColor: isDark
-            ? const Color(0xF2262321)
+            ? (amoled ? const Color(0xFF0A0A0A) : const Color(0xF2262321))
             : const Color(0xF7FFFFFF),
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       dialogTheme: DialogThemeData(
-<<<<<<< HEAD
-        backgroundColor: surface,
-=======
         backgroundColor: isDark
-            ? const Color(0xF2292624)
+            ? (amoled ? const Color(0xFF141414) : const Color(0xF2292624))
             : const Color(0xFAFFFCF8),
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        titleTextStyle: AppTypography.build(text, muted).titleLarge,
-        contentTextStyle: AppTypography.build(text, muted).bodyMedium,
+        titleTextStyle: AppTypography.build(
+          text,
+          muted,
+          fontFamily: fontFamily,
+          scale: textScale,
+        ).titleLarge,
+        contentTextStyle: AppTypography.build(
+          text,
+          muted,
+          fontFamily: fontFamily,
+          scale: textScale,
+        ).bodyMedium,
       ),
-<<<<<<< HEAD
-=======
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: isDark
@@ -301,7 +281,6 @@ abstract final class AppTheme {
         contentTextStyle: const TextStyle(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
       extensions: <ThemeExtension<dynamic>>[palette],
       splashFactory: InkSparkle.splashFactory,
     );
