@@ -41,8 +41,9 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     _sessionId = widget.sessionId;
     if (widget.noteId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final note =
-            await ref.read(notesRepositoryProvider).getById(widget.noteId!);
+        final note = await ref
+            .read(notesRepositoryProvider)
+            .getById(widget.noteId!);
         if (!mounted) return;
         if (note == null) {
           context.pop();
@@ -131,7 +132,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sessions = ref.watch(allSessionsProvider).value?.take(25).toList() ??
+    final sessions =
+        ref.watch(allSessionsProvider).value?.take(25).toList() ??
         const <TimerSession>[];
 
     return Scaffold(
@@ -141,8 +143,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           if (_original != null)
             IconButton(
               tooltip: 'Delete note',
-              icon: Icon(LucideIcons.trash2,
-                  color: AppPalette.of(context).error),
+              icon: Icon(
+                LucideIcons.trash2,
+                color: AppPalette.of(context).error,
+              ),
               onPressed: _delete,
             ),
         ],
@@ -203,11 +207,16 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            Icon(LucideIcons.link,
-                                size: 17, color: theme.colorScheme.primary),
+                            Icon(
+                              LucideIcons.link,
+                              size: 17,
+                              color: theme.colorScheme.primary,
+                            ),
                             const SizedBox(width: 8),
-                            Text('Attach to session',
-                                style: theme.textTheme.titleSmall),
+                            Text(
+                              'Attach to session',
+                              style: theme.textTheme.titleSmall,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -235,8 +244,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                                   '${s.sessionType.shortLabel}';
                               return DropdownMenuItem<String?>(
                                 value: s.id,
-                                child: Text(label,
-                                    overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  label,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               );
                             }),
                           ],
@@ -249,9 +260,12 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 ],
                 if (_error != null) ...<Widget>[
                   const SizedBox(height: 14),
-                  Text(_error!,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: AppPalette.of(context).error)),
+                  Text(
+                    _error!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppPalette.of(context).error,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
@@ -269,4 +283,3 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     );
   }
 }
-

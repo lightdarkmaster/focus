@@ -35,7 +35,10 @@ class TestHarness {
   }
 
   Future<void> deleteFile() async {
-    final path = p.join(await databaseFactoryFfi.getDatabasesPath(), db.fileName);
+    final path = p.join(
+      await databaseFactoryFfi.getDatabasesPath(),
+      db.fileName,
+    );
     await databaseFactoryFfi.deleteDatabase(path);
   }
 }

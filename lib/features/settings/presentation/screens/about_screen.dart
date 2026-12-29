@@ -65,11 +65,16 @@ class AboutScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 Row(
                   children: <Widget>[
-                    Icon(LucideIcons.shieldCheck,
-                        size: 18, color: theme.colorScheme.primary),
+                    Icon(
+                      LucideIcons.shieldCheck,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: 8),
-                    Text('100% offline · Your data stays yours',
-                        style: theme.textTheme.labelMedium),
+                    Text(
+                      '100% offline · Your data stays yours',
+                      style: theme.textTheme.labelMedium,
+                    ),
                   ],
                 ),
               ],
@@ -103,4 +108,3 @@ class AboutScreen extends ConsumerWidget {
     );
   }
 }
-

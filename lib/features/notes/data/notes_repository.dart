@@ -151,8 +151,10 @@ class NotesRepository {
 
   Future<void> deleteAll() => _db.delete('notes');
 
-  String _escapeLike(String value) =>
-      value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+  String _escapeLike(String value) => value
+      .replaceAll('\\', '\\\\')
+      .replaceAll('%', '\\%')
+      .replaceAll('_', '\\_');
 
   /// Validates an imported note, rejecting malformed records.
   static Note parseImported(Map<String, Object?> map) {
@@ -162,9 +164,11 @@ class NotesRepository {
       title: (map['title'] as String? ?? '').trim(),
       content: map['content'] as String? ?? '',
       category: NoteCategory.fromString(map['category'] as String?),
-      isFavorite: (map['is_favorite'] as num?)?.toInt() == 1 ||
+      isFavorite:
+          (map['is_favorite'] as num?)?.toInt() == 1 ||
           map['is_favorite'] == true,
-      isArchived: (map['is_archived'] as num?)?.toInt() == 1 ||
+      isArchived:
+          (map['is_archived'] as num?)?.toInt() == 1 ||
           map['is_archived'] == true,
       sessionId: map['session_id'] as String?,
       createdAt: DateUtilsX.parseUtc((map['created_at'] as String?) ?? now),

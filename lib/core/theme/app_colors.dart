@@ -80,8 +80,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
   ) {
     if (other is! AppPalette) return this;
     return AppPalette(
-      secondaryBackground:
-          Color.lerp(secondaryBackground, other.secondaryBackground, t)!,
+      secondaryBackground: Color.lerp(
+        secondaryBackground,
+        other.secondaryBackground,
+        t,
+      )!,
       border: Color.lerp(border, other.border, t)!,
       candleGlow: Color.lerp(candleGlow, other.candleGlow, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,

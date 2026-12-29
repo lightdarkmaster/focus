@@ -99,11 +99,13 @@ class NotesNotifier extends Notifier<NotesState> {
   }
 }
 
-final notesNotifierProvider =
-    NotifierProvider<NotesNotifier, NotesState>(NotesNotifier.new);
+final notesNotifierProvider = NotifierProvider<NotesNotifier, NotesState>(
+  NotesNotifier.new,
+);
 
-final notesListProvider =
-    Provider<List<Note>>((ref) => ref.watch(notesNotifierProvider).notes);
+final notesListProvider = Provider<List<Note>>(
+  (ref) => ref.watch(notesNotifierProvider).notes,
+);
 
 /// Single note lookup used by the editor screens.
 final noteByIdProvider = FutureProvider.family<Note?, String>((ref, id) async {
@@ -112,8 +114,10 @@ final noteByIdProvider = FutureProvider.family<Note?, String>((ref, id) async {
 });
 
 /// Notes attached to a specific focus session.
-final sessionNotesProvider =
-    FutureProvider.family<List<Note>, String>((ref, sessionId) async {
+final sessionNotesProvider = FutureProvider.family<List<Note>, String>((
+  ref,
+  sessionId,
+) async {
   ref.watch(notesNotifierProvider);
   return ref.read(notesRepositoryProvider).getForSession(sessionId);
 });

@@ -115,18 +115,19 @@ class _FlamePainter extends CustomPainter {
 
     // Soft ambient glow.
     final glow = Paint()
-      ..shader = RadialGradient(
-        colors: <Color>[
-          AppColors.flameMid.withValues(alpha: 0.35 + glowBoost * 0.12),
-          AppColors.flameOuter.withValues(alpha: 0.10),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(
-          center: Offset(centerX, size.height * 0.55),
-          radius: size.width * 0.78,
-        ),
-      );
+      ..shader =
+          RadialGradient(
+            colors: <Color>[
+              AppColors.flameMid.withValues(alpha: 0.35 + glowBoost * 0.12),
+              AppColors.flameOuter.withValues(alpha: 0.10),
+              Colors.transparent,
+            ],
+          ).createShader(
+            Rect.fromCircle(
+              center: Offset(centerX, size.height * 0.55),
+              radius: size.width * 0.78,
+            ),
+          );
     canvas.drawCircle(
       Offset(centerX, size.height * 0.55),
       size.width * 0.78,
@@ -137,14 +138,20 @@ class _FlamePainter extends CustomPainter {
     final outer = Path()
       ..moveTo(centerX, topY)
       ..cubicTo(
-        centerX + width * 0.95, size.height * 0.34,
-        centerX + width * 1.12, size.height * 0.72,
-        centerX, baseY,
+        centerX + width * 0.95,
+        size.height * 0.34,
+        centerX + width * 1.12,
+        size.height * 0.72,
+        centerX,
+        baseY,
       )
       ..cubicTo(
-        centerX - width * 1.12, size.height * 0.72,
-        centerX - width * 0.95, size.height * 0.34,
-        centerX, topY,
+        centerX - width * 1.12,
+        size.height * 0.72,
+        centerX - width * 0.95,
+        size.height * 0.34,
+        centerX,
+        topY,
       );
     canvas.drawPath(
       outer,
@@ -160,14 +167,20 @@ class _FlamePainter extends CustomPainter {
     final inner = Path()
       ..moveTo(centerX, size.height * 0.36)
       ..cubicTo(
-        centerX + width * 0.52, size.height * 0.52,
-        centerX + width * 0.62, size.height * 0.78,
-        centerX, baseY * 0.97,
+        centerX + width * 0.52,
+        size.height * 0.52,
+        centerX + width * 0.62,
+        size.height * 0.78,
+        centerX,
+        baseY * 0.97,
       )
       ..cubicTo(
-        centerX - width * 0.62, size.height * 0.78,
-        centerX - width * 0.52, size.height * 0.52,
-        centerX, size.height * 0.36,
+        centerX - width * 0.62,
+        size.height * 0.78,
+        centerX - width * 0.52,
+        size.height * 0.52,
+        centerX,
+        size.height * 0.36,
       );
     canvas.drawPath(inner, Paint()..color = AppColors.flameCore);
   }

@@ -1,4 +1,4 @@
-﻿import 'package:focus/shared/widgets/app_icons.dart';
+import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focus/core/theme/app_colors.dart';
@@ -48,7 +48,10 @@ class SettingsTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(title, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15)),
+              Text(
+                title,
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
+              ),
               if (subtitle != null) ...<Widget>[
                 const SizedBox(height: 2),
                 Text(subtitle!, style: theme.textTheme.bodySmall),
@@ -57,10 +60,7 @@ class SettingsTile extends StatelessWidget {
           ),
         ),
         if (switchValue != null)
-          Switch(
-            value: switchValue!,
-            onChanged: onSwitchChanged,
-          )
+          Switch(value: switchValue!, onChanged: onSwitchChanged)
         else if (trailing != null)
           trailing!
         else if (value != null)
@@ -122,4 +122,3 @@ class SettingsTile extends StatelessWidget {
     );
   }
 }
-

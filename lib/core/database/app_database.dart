@@ -49,20 +49,27 @@ class AppDatabase {
     }
   }
 
-  Future<T> transaction<T>(Future<T> Function(DatabaseExecutor txn) action) async {
+  Future<T> transaction<T>(
+    Future<T> Function(DatabaseExecutor txn) action,
+  ) async {
     final db = await database;
     return db.transaction(action);
   }
 
-  Future<int> insert(String table, Map<String, Object?> values,
-      {ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.abort}) async {
+  Future<int> insert(
+    String table,
+    Map<String, Object?> values, {
+    ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.abort,
+  }) async {
     final db = await database;
     return db.insert(table, values, conflictAlgorithm: conflictAlgorithm);
   }
 
   Future<int> insertInTransaction(
-      DatabaseExecutor txn, String table, Map<String, Object?> values) =>
-      txn.insert(table, values);
+    DatabaseExecutor txn,
+    String table,
+    Map<String, Object?> values,
+  ) => txn.insert(table, values);
 
   Future<int> update(
     String table,
@@ -132,33 +139,28 @@ class AppDatabase {
 
   Future<void> saveSetting(String key, String value) async {
     final now = DateTime.now().toUtc().toIso8601String();
-    await insert(
-      'app_settings',
-      <String, Object?>{
-        'setting_key': key,
-        'setting_value': value,
-        'updated_at': now,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await insert('app_settings', <String, Object?>{
+      'setting_key': key,
+      'setting_value': value,
+      'updated_at': now,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-  Future<void> deleteSetting(String key) =>
-      delete('app_settings', where: 'setting_key = ?', whereArgs: <Object?>[key]);
+  Future<void> deleteSetting(String key) => delete(
+    'app_settings',
+    where: 'setting_key = ?',
+    whereArgs: <Object?>[key],
+  );
 
   Future<void> saveSettings(Map<String, String> entries) async {
     await transaction((txn) async {
       final now = DateTime.now().toUtc().toIso8601String();
       for (final entry in entries.entries) {
-        await txn.insert(
-          'app_settings',
-          <String, Object?>{
-            'setting_key': entry.key,
-            'setting_value': entry.value,
-            'updated_at': now,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await txn.insert('app_settings', <String, Object?>{
+          'setting_key': entry.key,
+          'setting_value': entry.value,
+          'updated_at': now,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
     });
   }
@@ -169,7 +171,11 @@ class AppDatabase {
       await txn.delete('notes');
       await txn.delete('timer_sessions');
       await txn.delete('daily_statistics');
-      await txn.delete('timer_presets', where: 'is_system = ?', whereArgs: <Object?>[0]);
+      await txn.delete(
+        'timer_presets',
+        where: 'is_system = ?',
+        whereArgs: <Object?>[0],
+      );
       if (includeSettings) {
         await txn.delete('app_settings');
       }

@@ -31,10 +31,7 @@ class GreetingHeader extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          DateUtilsX.greeting(now),
-          style: theme.textTheme.displayMedium,
-        ),
+        Text(DateUtilsX.greeting(now), style: theme.textTheme.displayMedium),
         const SizedBox(height: 4),
         Text(
           AppConstants.motivationalMessages[now.day %
@@ -50,10 +47,7 @@ class GreetingHeader extends ConsumerWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Text(
-                        'Daily focus',
-                        style: theme.textTheme.labelMedium,
-                      ),
+                      Text('Daily focus', style: theme.textTheme.labelMedium),
                       const Spacer(),
                       Text(
                         '${percent.round()}%',

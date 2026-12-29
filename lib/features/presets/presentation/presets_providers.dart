@@ -28,12 +28,13 @@ class PresetsNotifier extends Notifier<PresetsState> {
     try {
       final repo = ref.read(presetsRepositoryProvider);
       await repo.ensureSystemPresets();
-      state = PresetsState(
-        presets: await repo.getAll(),
-        loading: false,
-      );
+      state = PresetsState(presets: await repo.getAll(), loading: false);
     } catch (error) {
-      state = PresetsState(presets: state.presets, loading: false, error: error);
+      state = PresetsState(
+        presets: state.presets,
+        loading: false,
+        error: error,
+      );
     }
   }
 
@@ -76,14 +77,16 @@ class PresetsNotifier extends Notifier<PresetsState> {
 
 extension on PresetsState {
   PresetsState copyWithFields({bool? loading, Object? error}) => PresetsState(
-        presets: presets,
-        loading: loading ?? this.loading,
-        error: error,
-      );
+    presets: presets,
+    loading: loading ?? this.loading,
+    error: error,
+  );
 }
 
-final presetsNotifierProvider =
-    NotifierProvider<PresetsNotifier, PresetsState>(PresetsNotifier.new);
+final presetsNotifierProvider = NotifierProvider<PresetsNotifier, PresetsState>(
+  PresetsNotifier.new,
+);
 
-final presetsListProvider = Provider<List<TimerPreset>>((ref) =>
-    ref.watch(presetsNotifierProvider).presets);
+final presetsListProvider = Provider<List<TimerPreset>>(
+  (ref) => ref.watch(presetsNotifierProvider).presets,
+);

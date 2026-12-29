@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -15,12 +15,20 @@ class GlassTokens {
   static const double blurMedium = 12;
   static const double blurLight = 8;
 
-  static double surfaceOpacity(BuildContext context, {double dark = 0.10, double light = 0.55}) {
+  static double surfaceOpacity(
+    BuildContext context, {
+    double dark = 0.10,
+    double light = 0.55,
+  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return isDark ? dark : light;
   }
 
-  static Color borderColor(BuildContext context, {double dark = 0.14, double light = 0.45}) {
+  static Color borderColor(
+    BuildContext context, {
+    double dark = 0.14,
+    double light = 0.45,
+  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return isDark
         ? Colors.white.withValues(alpha: dark)
@@ -39,7 +47,11 @@ class GlassTokens {
     return base.withValues(alpha: o);
   }
 
-  static List<BoxShadow> shadows(BuildContext context, {bool glow = false, Color? glowColor}) {
+  static List<BoxShadow> shadows(
+    BuildContext context, {
+    bool glow = false,
+    Color? glowColor,
+  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final shadow = isDark
         ? Colors.black.withValues(alpha: 0.35)
@@ -104,7 +116,9 @@ class GlassPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final fill = GlassTokens.fillColor(context, opacity: opacity, tint: color);
-    final border = borderColor ?? GlassTokens.borderColor(context, dark: 0.10, light: 0.38);
+    final border =
+        borderColor ??
+        GlassTokens.borderColor(context, dark: 0.10, light: 0.38);
     final radius = BorderRadius.circular(borderRadius);
 
     final surface = Container(
@@ -112,17 +126,24 @@ class GlassPanel extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         color: gradient == null ? fill : null,
-        gradient: gradient ??
+        gradient:
+            gradient ??
             LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: <Color>[
-                fill.withValues(alpha: (fill.a + (isDark ? 0.04 : 0.08)).clamp(0.0, 1.0)),
-                fill.withValues(alpha: (fill.a * (isDark ? 0.86 : 0.94)).clamp(0.0, 1.0)),
+                fill.withValues(
+                  alpha: (fill.a + (isDark ? 0.04 : 0.08)).clamp(0.0, 1.0),
+                ),
+                fill.withValues(
+                  alpha: (fill.a * (isDark ? 0.86 : 0.94)).clamp(0.0, 1.0),
+                ),
               ],
             ),
         border: showBorder ? Border.all(color: border, width: 1) : null,
-        boxShadow: showShadow ? GlassTokens.shadows(context, glow: glow, glowColor: glowColor) : null,
+        boxShadow: showShadow
+            ? GlassTokens.shadows(context, glow: glow, glowColor: glowColor)
+            : null,
       ),
       child: showHighlight
           ? Stack(
@@ -138,7 +159,8 @@ class GlassPanel extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: <Color>[
                             Colors.white.withValues(alpha: 0.0),
-                            GlassTokens.highlightColor(context).withValues(alpha: isDark ? 0.08 : 0.35),
+                            GlassTokens.highlightColor(context)
+                                .withValues(alpha: isDark ? 0.08 : 0.35),
                             Colors.white.withValues(alpha: 0.0),
                           ],
                         ),
@@ -352,7 +374,9 @@ class GlassBackground extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: <Color>[
-                      AppColors.flameOuter.withValues(alpha: isDark ? 0.10 : 0.08),
+                      AppColors.flameOuter.withValues(
+                        alpha: isDark ? 0.10 : 0.08,
+                      ),
                       AppColors.flameOuter.withValues(alpha: 0.0),
                     ],
                   ),

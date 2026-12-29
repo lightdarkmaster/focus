@@ -84,7 +84,10 @@ class HistoryFilter {
       case HistoryRange.custom:
         if (customStart == null || customEnd == null) return null;
         final start = DateTime(
-            customStart!.year, customStart!.month, customStart!.day);
+          customStart!.year,
+          customStart!.month,
+          customStart!.day,
+        );
         final end = DateTime(customEnd!.year, customEnd!.month, customEnd!.day);
         return start.isAfter(end) ? (end, start) : (start, end);
       case HistoryRange.all:
@@ -158,7 +161,9 @@ class TimerSessionRepository {
         return s.sessionType.label.toLowerCase().contains(search) ||
             s.status.label.toLowerCase().contains(search) ||
             DateUtilsX.dateKey(localStart).contains(search) ||
-            DateUtilsX.formatShortDate(localStart).toLowerCase().contains(search);
+            DateUtilsX.formatShortDate(localStart)
+                .toLowerCase()
+                .contains(search);
       }).toList();
     }
 
@@ -221,7 +226,11 @@ class TimerSessionRepository {
 
   Future<void> delete(String id) async {
     final existing = await getById(id);
-    await _db.delete('timer_sessions', where: 'id = ?', whereArgs: <Object?>[id]);
+    await _db.delete(
+      'timer_sessions',
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+    );
     if (existing != null) {
       await recalculateStatisticsForDay(existing.start.toLocal());
     }
@@ -236,7 +245,9 @@ class TimerSessionRepository {
 
   /// Recomputes the daily_statistics cache for one local calendar day from
   /// actual session records (never treats the cache as the source of truth).
-  Future<DailyFocusSummary> recalculateStatisticsForDay(DateTime localDay) async {
+  Future<DailyFocusSummary> recalculateStatisticsForDay(
+    DateTime localDay,
+  ) async {
     final key = DateUtilsX.dateKey(localDay);
     final start = DateUtilsX.utcIso(DateUtilsX.utcStartOfLocalDay(localDay));
     final end = DateUtilsX.utcIso(DateUtilsX.utcEndOfLocalDay(localDay));
@@ -263,7 +274,8 @@ class TimerSessionRepository {
           : (actual < planned ? actual : planned);
       final duration = rawCompleted < 0 ? 0 : rawCompleted;
 
-      if (status == SessionStatus.completed || status == SessionStatus.interrupted) {
+      if (status == SessionStatus.completed ||
+          status == SessionStatus.interrupted) {
         if (type.isFocus) focus += duration;
         if (type.isBreak) breaks += duration;
       }
@@ -316,10 +328,14 @@ class TimerSessionRepository {
 
   Future<void> recalculateAllStatistics() async {
     await _db.delete('daily_statistics');
-    final rows = await _db.query('timer_sessions', columns: <String>['start_time']);
+    final rows = await _db.query(
+      'timer_sessions',
+      columns: <String>['start_time'],
+    );
     final days = <DateTime>{};
     for (final row in rows) {
-      final local = DateUtilsX.parseUtc(row['start_time'] as String? ?? '').toLocal();
+      final local = DateUtilsX.parseUtc(row['start_time'] as String? ?? '')
+          .toLocal();
       days.add(DateTime(local.year, local.month, local.day));
     }
     for (final day in days) {

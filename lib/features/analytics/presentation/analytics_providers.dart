@@ -5,7 +5,9 @@ import 'package:focus/features/settings/domain/app_settings.dart';
 import 'package:focus/features/history/presentation/history_providers.dart';
 import 'package:focus/shared/providers/app_providers.dart';
 
-final productivityStatsProvider = FutureProvider<ProductivityStats>((ref) async {
+final productivityStatsProvider = FutureProvider<ProductivityStats>((
+  ref,
+) async {
   ref.watch(sessionHistoryProvider);
   final sessions = await ref.read(sessionRepositoryProvider).getAll();
   return ProductivityService.compute(

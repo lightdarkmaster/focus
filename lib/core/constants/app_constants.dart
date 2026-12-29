@@ -56,6 +56,16 @@ abstract final class AppConstants {
   static const String keyDailyGoalNotifications = 'daily_goal_notifications';
   static const String keyCandleAnimation = 'candle_animation';
   static const String keyCandleTheme = 'candle_theme';
+  static const String keyTimerVisualStyle = 'timer_visual_style';
+  static const String keyHourglassTheme = 'hourglass_theme';
+  static const String keyColorTheme = 'color_theme';
+  static const String keyCustomAccentColor = 'custom_accent_color';
+  static const String keyFontFamily = 'font_family';
+  static const String keyTextScale = 'text_scale';
+  static const String keyHourglassSandColor = 'hourglass_sand_color';
+  static const String keyHourglassFrameStyle = 'hourglass_frame_style';
+  static const String keyHourglassParticles = 'hourglass_particles_enabled';
+  static const String keyKeepScreenOn = 'keep_screen_on';
   static const String keyFocusCycleCount = 'focus_cycle_count';
   static const String keyGoalNotifiedOn = 'goal_notified_on';
 

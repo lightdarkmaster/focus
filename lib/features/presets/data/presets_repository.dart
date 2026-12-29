@@ -91,8 +91,15 @@ class PresetsRepository {
       throw StateError('System presets cannot be deleted');
     }
     await _db.transaction((txn) async {
-      await txn.execute('UPDATE timer_sessions SET preset_id = NULL WHERE preset_id = ?', <Object?>[id]);
-      await txn.delete('timer_presets', where: 'id = ?', whereArgs: <Object?>[id]);
+      await txn.execute(
+        'UPDATE timer_sessions SET preset_id = NULL WHERE preset_id = ?',
+        <Object?>[id],
+      );
+      await txn.delete(
+        'timer_presets',
+        where: 'id = ?',
+        whereArgs: <Object?>[id],
+      );
     });
     if (preset.isDefault) {
       await setDefault(AppConstants.presetClassicId);
@@ -103,10 +110,7 @@ class PresetsRepository {
     final preset = await getById(id);
     if (preset == null) throw StateError('Preset not found: $id');
     await _db.transaction((txn) async {
-      await txn.update(
-        'timer_presets',
-        <String, Object?>{'is_default': 0},
-      );
+      await txn.update('timer_presets', <String, Object?>{'is_default': 0});
       await txn.update(
         'timer_presets',
         <String, Object?>{'is_default': 1},
