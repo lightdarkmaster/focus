@@ -144,6 +144,7 @@ class CandleVisualTheme {
           tableShadow: Color(0xFF182018),
         );
     }
+    throw ArgumentError.value(style, 'style', 'Unsupported candle theme');
   }
 
   CandleVisualTheme forSession(SessionType type) {

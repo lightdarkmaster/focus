@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:focus/core/theme/app_colors.dart';
@@ -10,13 +10,17 @@ abstract final class AppTheme {
   static ThemeData dark() => _build(isDark: true);
 
   static ThemeData _build({required bool isDark}) {
-    final background = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final background = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
     final secondaryBackground = isDark
         ? AppColors.darkSecondaryBackground
         : AppColors.lightSecondaryBackground;
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
-    final secondary = isDark ? AppColors.darkSecondary : AppColors.lightSecondary;
+    final secondary = isDark
+        ? AppColors.darkSecondary
+        : AppColors.lightSecondary;
     final text = isDark ? AppColors.darkText : AppColors.lightText;
     final muted = isDark ? AppColors.darkMutedText : AppColors.lightMutedText;
     final success = isDark ? AppColors.darkSuccess : AppColors.lightSuccess;
@@ -37,13 +41,13 @@ abstract final class AppTheme {
     final palette = AppPalette(
       secondaryBackground: secondaryBackground,
       border: isDark
-          ? Colors.white.withValues(alpha: 0.10)
-          : AppColors.lightText.withValues(alpha: 0.10),
+          ? Colors.white.withValues(alpha: 0.08)
+          : AppColors.lightText.withValues(alpha: 0.09),
       candleGlow: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
           .withValues(alpha: isDark ? 0.28 : 0.16),
       shadow: isDark
-          ? Colors.black.withValues(alpha: 0.35)
-          : const Color(0xFF5A4630).withValues(alpha: 0.10),
+          ? Colors.black.withValues(alpha: 0.32)
+          : AppColors.lightText.withValues(alpha: 0.08),
       success: success,
       error: error,
       isDark: isDark,
@@ -61,7 +65,7 @@ abstract final class AppTheme {
         thickness: 1,
       ),
       cardTheme: CardThemeData(
-        color: surface.withValues(alpha: isDark ? 0.72 : 0.82),
+        color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -71,11 +75,11 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.62),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        fillColor: secondaryBackground,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: TextStyle(color: muted.withValues(alpha: 0.75)),
         labelStyle: TextStyle(color: muted),
         border: OutlineInputBorder(
@@ -104,10 +108,7 @@ abstract final class AppTheme {
           backgroundColor: primary,
           foregroundColor: scheme.onPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -123,112 +124,85 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: text),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.onPrimary
-                : muted.withValues(alpha: 0.6)),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? primary
-                : secondaryBackground),
-        trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? primary.withValues(alpha: 0.0)
-                : palette.border),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : muted.withValues(alpha: 0.6),
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? primary
+              : secondaryBackground,
+        ),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: primary,
         thumbColor: primary,
-        inactiveTrackColor: primary.withValues(alpha: isDark ? 0.22 : 0.18),
+        inactiveTrackColor: palette.border,
         overlayColor: primary.withValues(alpha: 0.15),
-        trackHeight: 4,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.55),
-        selectedColor: primary.withValues(alpha: isDark ? 0.22 : 0.16),
+        backgroundColor: secondaryBackground,
+        selectedColor: primary.withValues(alpha: 0.18),
         labelStyle: TextStyle(color: text, fontSize: 12),
         side: BorderSide(color: palette.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        checkmarkColor: primary,
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: isDark ? const Color(0xF02A2725) : const Color(0xF7FFFFFF),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: palette.border),
-        ),
-        elevation: 8,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.transparent,
+        backgroundColor: surface,
         indicatorColor: primary.withValues(alpha: isDark ? 0.18 : 0.14),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-              fontSize: 11,
-              fontWeight:
-                  states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
-              color: states.contains(WidgetState.selected) ? primary : muted,
-            )),
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-              color: states.contains(WidgetState.selected) ? primary : muted,
-              size: 22,
-            )),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected) ? primary : muted,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? primary : muted,
+            size: 22,
+          ),
+        ),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: background.withValues(alpha: 0.0),
+        backgroundColor: background,
         foregroundColor: text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: AppTypography.build(text, muted).titleLarge,
         systemOverlayStyle: isDark
             ? SystemUiOverlayStyle.light.copyWith(
                 statusBarColor: Colors.transparent,
-                systemNavigationBarColor: Colors.transparent,
-                systemNavigationBarDividerColor: Colors.transparent,
+                systemNavigationBarColor: background,
               )
             : SystemUiOverlayStyle.dark.copyWith(
                 statusBarColor: Colors.transparent,
-                systemNavigationBarColor: Colors.transparent,
-                systemNavigationBarDividerColor: Colors.transparent,
+                systemNavigationBarColor: background,
               ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: isDark ? const Color(0xF2262321) : const Color(0xF7FFFFFF),
+        backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: isDark ? const Color(0xF2292624) : const Color(0xFAFFFCF8),
+        backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: palette.border),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: AppTypography.build(text, muted).titleLarge,
         contentTextStyle: AppTypography.build(text, muted).bodyMedium,
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? const Color(0xF035322F) : const Color(0xF23A332C),
-        contentTextStyle: const TextStyle(color: Colors.white),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       extensions: <ThemeExtension<dynamic>>[palette],
       splashFactory: InkSparkle.splashFactory,

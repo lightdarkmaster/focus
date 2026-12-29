@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show AppLifecycleState;
 import 'package:uuid/uuid.dart';
 
 import 'package:focus/core/constants/app_constants.dart';
@@ -36,8 +37,7 @@ class TimerUiState {
   double get progress => snapshot?.progress ?? 0;
   bool get isRunning => active?.isRunning ?? false;
   bool get hasActive => active != null;
-  SessionType get sessionType =>
-      active?.sessionType ?? SessionType.focus;
+  SessionType get sessionType => active?.sessionType ?? SessionType.focus;
 
   TimerUiState copyWith({
     ActiveTimerState? active,
@@ -53,8 +53,9 @@ class TimerUiState {
     return TimerUiState(
       active: clearActive ? null : (active ?? this.active),
       snapshot: clearSnapshot ? null : (snapshot ?? this.snapshot),
-      lastCompleted:
-          clearLastCompleted ? null : (lastCompleted ?? this.lastCompleted),
+      lastCompleted: clearLastCompleted
+          ? null
+          : (lastCompleted ?? this.lastCompleted),
       initializing: initializing ?? this.initializing,
       error: clearError ? null : (error ?? this.error),
     );
@@ -65,10 +66,8 @@ class TimerUiState {
 /// lifecycle recovery. All duration math lives in [TimerEngine].
 class TimerController extends Notifier<TimerUiState> {
   Timer? _ticker;
-  bool _initialized = false;
-  bool _starting = false;
-  String? _finishingSessionId;
-  Future<void>? _initFuture;
+  final bool _initialized = false;
+  bool _busy = false;
 
   @override
   TimerUiState build() {
@@ -90,20 +89,8 @@ class TimerController extends Notifier<TimerUiState> {
   DateTime get _now => DateTime.now().toUtc();
 
   Future<void> initialize() async {
-    if (_initialized) return;
-    final inFlight = _initFuture;
-    if (inFlight != null) return inFlight;
-
-    final future = _initializeInternal();
-    _initFuture = future;
-    try {
-      await future;
-    } finally {
-      if (identical(_initFuture, future)) _initFuture = null;
-    }
-  }
-
-  Future<void> _initializeInternal() async {
+    if (_initialized || _busy) return;
+    _busy = true;
     try {
       await ref.read(appSettingsProvider.notifier).load();
       await _notifications.initialize();
@@ -113,9 +100,7 @@ class TimerController extends Notifier<TimerUiState> {
           initializing: false,
           clearActive: true,
           clearSnapshot: true,
-          clearError: true,
         );
-        _initialized = true;
         return;
       }
 
@@ -124,9 +109,10 @@ class TimerController extends Notifier<TimerUiState> {
       if (snap.isComplete) {
         // The timer reached zero while the app was closed or backgrounded.
         // Finalize exactly once using the persisted session ID.
-        await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
+        await _notifications.cancel(
+          AppConstants.sessionCompletionNotificationId,
+        );
         await _finish(restored, now, SessionStatus.completed);
-        _initialized = true;
         return;
       }
 
@@ -134,15 +120,15 @@ class TimerController extends Notifier<TimerUiState> {
         active: restored,
         snapshot: snap,
         initializing: false,
-        clearError: true,
       );
       if (restored.isRunning) {
         _startTicker();
         await _scheduleCompletion(restored, snap);
       }
-      _initialized = true;
     } catch (error) {
       state = state.copyWith(initializing: false, error: error);
+    } finally {
+      _busy = false;
     }
   }
 
@@ -152,6 +138,7 @@ class TimerController extends Notifier<TimerUiState> {
     int? plannedSeconds,
     String? presetId,
   }) async {
+    final now = _now;
     final existing = state.active;
     if (existing != null) {
       if (!existing.isRunning) {
@@ -159,22 +146,6 @@ class TimerController extends Notifier<TimerUiState> {
       }
       return;
     }
-    // Guards against a double tap creating two sessions.
-    if (_starting) return;
-    _starting = true;
-    try {
-      await _startNew(type, plannedSeconds, presetId);
-    } finally {
-      _starting = false;
-    }
-  }
-
-  Future<void> _startNew(
-    SessionType? type,
-    int? plannedSeconds,
-    String? presetId,
-  ) async {
-    final now = _now;
     final settings = _settings;
     final sessionType = type ?? SessionType.focus;
     final duration = plannedSeconds ?? _durationFor(sessionType, settings);
@@ -257,18 +228,6 @@ class TimerController extends Notifier<TimerUiState> {
     ref.invalidate(productivityStatsProvider);
   }
 
-  /// Drops the active timer without recording it, used when wiping all data.
-  Future<void> discard() async {
-    _stopTicker();
-    await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
-    await _activeRepo.clear();
-    state = state.copyWith(
-      clearActive: true,
-      clearSnapshot: true,
-      clearLastCompleted: true,
-    );
-  }
-
   /// Ends the current session and advances to the next stage of the cycle.
   Future<void> skip() async {
     final active = state.active;
@@ -330,11 +289,6 @@ class TimerController extends Notifier<TimerUiState> {
   /// Re-evaluates the active timer, including completion while backgrounded.
   Future<void> refresh() => handleLifecycle(AppLifecycleState.resumed);
 
-  /// Single source of truth for the next stage in the focus/break cycle.
-  /// Used by both auto-start and the completion screen.
-  SessionType nextSessionType(SessionType current) =>
-      _nextSessionType(current, _settings);
-
   Future<void> dismissCompletion() async {
     state = state.copyWith(clearLastCompleted: true);
   }
@@ -359,9 +313,6 @@ class TimerController extends Notifier<TimerUiState> {
     DateTime now,
     SessionStatus finalStatus,
   ) async {
-    // The ticker and lifecycle callbacks can both observe the same completion.
-    if (_finishingSessionId == active.sessionId) return;
-    _finishingSessionId = active.sessionId;
     _stopTicker();
     await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
     final record = TimerEngine.finalize(active, now, finalStatus: finalStatus);
@@ -370,9 +321,10 @@ class TimerController extends Notifier<TimerUiState> {
 
     var settings = _settings;
     if (finalStatus == SessionStatus.completed && active.sessionType.isFocus) {
-      settings = await ref.read(appSettingsProvider.notifier).patch(
-            (s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1),
-          );
+      await ref
+          .read(appSettingsProvider.notifier)
+          .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
+      settings = _settings;
     }
 
     state = state.copyWith(
@@ -425,9 +377,9 @@ class TimerController extends Notifier<TimerUiState> {
         sound: settings.soundEffects,
         vibration: settings.vibration,
       );
-      await ref.read(appSettingsProvider.notifier).patch(
-            (s) => s.copyWith(goalNotifiedOn: todayKey),
-          );
+      await ref
+          .read(appSettingsProvider.notifier)
+          .patch((s) => s.copyWith(goalNotifiedOn: todayKey));
     }
   }
 
@@ -437,7 +389,6 @@ class TimerController extends Notifier<TimerUiState> {
   ) async {
     final settings = _settings;
     if (!settings.notificationsEnabled || !settings.completionNotifications) {
-      await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
       return;
     }
     await _notifications.scheduleCompletion(
@@ -466,7 +417,7 @@ class TimerController extends Notifier<TimerUiState> {
     if (current.isFocus) {
       final shouldLongBreak =
           (settings.focusCycleCount % settings.longBreakInterval) == 0 &&
-              settings.focusCycleCount > 0;
+          settings.focusCycleCount > 0;
       return shouldLongBreak ? SessionType.longBreak : SessionType.shortBreak;
     }
     return SessionType.focus;
@@ -485,5 +436,6 @@ class TimerController extends Notifier<TimerUiState> {
   }
 }
 
-final timerControllerProvider =
-    NotifierProvider<TimerController, TimerUiState>(TimerController.new);
+final timerControllerProvider = NotifierProvider<TimerController, TimerUiState>(
+  TimerController.new,
+);

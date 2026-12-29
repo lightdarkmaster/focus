@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:focus/core/constants/app_constants.dart';
 import 'package:focus/core/utils/duration_utils.dart';
 import 'package:focus/features/settings/domain/app_settings.dart';
+import 'package:focus/features/timer/domain/candle_style.dart';
 import 'package:focus/features/timer/widgets/realistic_candle_timer.dart';
 import 'package:focus/features/timer/domain/timer_session.dart';
 import 'package:focus/shared/providers/app_providers.dart';
@@ -22,7 +23,9 @@ class TimerSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
-@override
+  CandleTheme _selectedCandleTheme = CandleTheme.values.first;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settings = ref.watch(appSettingsProvider);
@@ -119,9 +122,9 @@ class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
                 ),
                 const SizedBox(height: 14),
                 _CandleThemePicker(
-                  selected: settings.candleTheme,
+                  selected: _selectedCandleTheme,
                   onSelect: (style) =>
-                      notifier.patch((s) => s.copyWith(candleTheme: style)),
+                      setState(() => _selectedCandleTheme = style),
                 ),
               ],
             ),
@@ -214,7 +217,7 @@ class _TimerSettingsScreenState extends ConsumerState<TimerSettingsScreen> {
   }
 }
 
-String _candleThemeLabel(CandleThemeStyle style) {
+String _candleThemeLabel(CandleTheme style) {
   final words = style.name
       .replaceAll('_', ' ')
       .replaceAllMapped(
@@ -228,8 +231,8 @@ String _candleThemeLabel(CandleThemeStyle style) {
 class _CandleThemePicker extends StatelessWidget {
   const _CandleThemePicker({required this.selected, required this.onSelect});
 
-  final CandleThemeStyle selected;
-  final ValueChanged<CandleThemeStyle> onSelect;
+  final CandleTheme selected;
+  final ValueChanged<CandleTheme> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -245,9 +248,9 @@ class _CandleThemePicker extends StatelessWidget {
         // description and swatch without squeezing or clipping the flame.
         mainAxisExtent: 236,
       ),
-      itemCount: CandleThemeStyle.values.length,
+      itemCount: CandleTheme.values.length,
       itemBuilder: (context, index) {
-        final style = CandleThemeStyle.values[index];
+        final style = CandleTheme.values[index];
         final isSelected = style == selected;
         final visual = CandleVisualTheme.forStyle(style);
         final isDark = theme.brightness == Brightness.dark;
@@ -383,6 +386,3 @@ class _SliderSetting extends StatelessWidget {
     );
   }
 }
-
-
-
