@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:focus/shared/widgets/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:focus/features/settings/domain/app_settings.dart';
 import 'package:focus/shared/providers/app_providers.dart';
 import 'package:focus/shared/widgets/app_card.dart';
 import 'package:focus/shared/widgets/settings_tile.dart';
@@ -28,7 +27,6 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.palette_outlined,
               title: 'Appearance & customization',
               subtitle: 'Theme, colors, font and hourglass look',
-              value: settings.colorTheme.label,
               onTap: () => context.push('/settings/appearance'),
               isLast: true,
             ),

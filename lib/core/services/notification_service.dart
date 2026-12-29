@@ -196,14 +196,9 @@ class NotificationService {
         payload: 'session_completion',
       );
     } catch (_) {
-      // Fall back to an immediate notification if scheduling fails.
-      await show(
-        id,
-        title: title,
-        body: body,
-        sound: sound,
-        vibration: vibration,
-      );
+      // Scheduling can fail when the OS restricts exact alarms. Do not fall
+      // back to showing a "complete" alert immediately: the in-app timer
+      // still finishes and notifies when it reaches zero.
     }
   }
 

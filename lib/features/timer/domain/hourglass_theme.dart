@@ -1,4 +1,4 @@
-﻿import 'package:flutter/painting.dart';
+import 'package:flutter/painting.dart';
 
 import 'package:focus/features/settings/domain/app_settings.dart';
 

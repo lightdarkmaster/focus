@@ -136,29 +136,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                SegmentedButton<SessionKindFilter>(
-                  segments: const <ButtonSegment<SessionKindFilter>>[
-                    ButtonSegment(
-                      value: SessionKindFilter.all,
-                      label: Text('All'),
-                    ),
-                    ButtonSegment(
-                      value: SessionKindFilter.focusOnly,
-                      label: Text('Focus'),
-                    ),
-                    ButtonSegment(
-                      value: SessionKindFilter.breaksOnly,
-                      label: Text('Breaks'),
-                    ),
-                  ],
-                  selected: <SessionKindFilter>{filter.kind},
-                  onSelectionChanged: (selection) => ref
-                      .read(sessionHistoryProvider.notifier)
-                      .setFilter(filter.copyWith(kind: selection.first)),
+            SegmentedButton<SessionKindFilter>(
+              segments: const <ButtonSegment<SessionKindFilter>>[
+                ButtonSegment(value: SessionKindFilter.all, label: Text('All')),
+                ButtonSegment(
+                  value: SessionKindFilter.focusOnly,
+                  label: Text('Focus'),
+                ),
+                ButtonSegment(
+                  value: SessionKindFilter.breaksOnly,
+                  label: Text('Breaks'),
                 ),
               ],
+              selected: <SessionKindFilter>{filter.kind},
+              onSelectionChanged: (selection) => ref
+                  .read(sessionHistoryProvider.notifier)
+                  .setFilter(filter.copyWith(kind: selection.first)),
             ),
             const SizedBox(height: 18),
             AppCard(
@@ -268,88 +261,102 @@ class _SessionTile extends ConsumerWidget {
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       onTap: () => context.push('/history/${session.id}'),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.11),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              session.sessionType.isFocus
-                  ? LucideIcons.flame
-                  : LucideIcons.coffee,
-              size: 18,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final badgeMaxWidth = constraints.maxWidth * 0.32;
+          return Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  session.sessionType.isFocus
+                      ? LucideIcons.flame
+                      : LucideIcons.coffee,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      session.sessionType.shortLabel,
-                      style: theme.textTheme.titleSmall,
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            session.sessionType.shortLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                        if (session.noteId != null) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Icon(
+                            LucideIcons.stickyNote,
+                            size: 13,
+                            color: theme.textTheme.bodySmall?.color,
+                          ),
+                        ],
+                        if (session.manuallyAdjusted) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Icon(
+                            LucideIcons.pencil,
+                            size: 12,
+                            color: theme.textTheme.bodySmall?.color,
+                          ),
+                        ],
+                      ],
                     ),
-                    if (session.noteId != null) ...<Widget>[
-                      const SizedBox(width: 6),
-                      Icon(
-                        LucideIcons.stickyNote,
-                        size: 13,
-                        color: theme.textTheme.bodySmall?.color,
-                      ),
-                    ],
-                    if (session.manuallyAdjusted) ...<Widget>[
-                      const SizedBox(width: 6),
-                      Icon(
-                        LucideIcons.pencil,
-                        size: 12,
-                        color: theme.textTheme.bodySmall?.color,
-                      ),
-                    ],
+                    const SizedBox(height: 3),
+                    Text(
+                      '${DateUtilsX.formatTime(session.localStart!)} · '
+                      '${DurationUtilsX.compact(session.completedDuration)} / '
+                      '${DurationUtilsX.compact(session.plannedDuration)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  '${DateUtilsX.formatTime(session.localStart!)} · '
-                  '${DurationUtilsX.compact(session.completedDuration)} / '
-                  '${DurationUtilsX.compact(session.plannedDuration)}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          StatusBadge(status: session.status),
-          const SizedBox(width: 8),
-          PopupMenuButton<String>(
-            padding: EdgeInsets.zero,
-            onSelected: (value) async {
-              if (value == 'edit') {
-                context.push('/history/${session.id}/edit');
-              } else if (value == 'delete') {
-                final confirmed = await showConfirmDialog(
-                  context,
-                  title: 'Delete session?',
-                  message: 'This session will be removed from history and statistics.',
-                );
-                if (confirmed) {
-                  await ref
-                      .read(sessionHistoryProvider.notifier)
-                      .delete(session.id);
-                }
-              }
-            },
-            itemBuilder: (_) => const <PopupMenuEntry<String>>[
-              PopupMenuItem(value: 'edit', child: Text('Edit')),
-              PopupMenuItem(value: 'delete', child: Text('Delete')),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: badgeMaxWidth),
+                child: StatusBadge(status: session.status),
+              ),
+              const SizedBox(width: 4),
+              PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                onSelected: (value) async {
+                  if (value == 'edit') {
+                    context.push('/history/${session.id}/edit');
+                  } else if (value == 'delete') {
+                    final confirmed = await showConfirmDialog(
+                      context,
+                      title: 'Delete session?',
+                      message: 'This session will be removed from history and statistics.',
+                    );
+                    if (confirmed) {
+                      await ref
+                          .read(sessionHistoryProvider.notifier)
+                          .delete(session.id);
+                    }
+                  }
+                },
+                itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                ],
+              ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

@@ -80,25 +80,11 @@ class _MainShellState extends ConsumerState<MainShell> {
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
             padding: EdgeInsets.only(bottom: contentBottomPadding),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.01, 0),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: KeyedSubtree(
-                key: ValueKey<int>(index),
-                child: widget.navigationShell,
-              ),
-            ),
+            // StatefulShellRoute already owns one GlobalKey-bearing
+            // IndexedStack for all branches. Wrapping it in an AnimatedSwitcher
+            // with per-index keys mounts the same shell twice during the
+            // transition and triggers "Duplicate GlobalKey detected".
+            child: widget.navigationShell,
           ),
           // Floating nav (hidden when keyboard is open to avoid overlap)
           AnimatedPositioned(

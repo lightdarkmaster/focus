@@ -63,31 +63,38 @@ class HomeScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      InkWell(
-                        onTap: () => context.push('/presets'),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Icon(
-                                LucideIcons.slidersHorizontal,
-                                size: 15,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                defaultPreset?.name ?? 'Focus',
-                                style: theme.textTheme.labelMedium?.copyWith(
+                      Flexible(
+                        child: InkWell(
+                          onTap: () => context.push('/presets'),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  LucideIcons.slidersHorizontal,
+                                  size: 15,
                                   color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    defaultPreset?.name ?? 'Focus',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -211,41 +218,57 @@ class _RecentSessionTile extends ConsumerWidget {
       child: AppCard(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         onTap: () => context.push('/history/${session.id}'),
-        child: Row(
-          children: <Widget>[
-            Icon(
-              session.sessionType.isFocus
-                  ? LucideIcons.flame
-                  : LucideIcons.coffee,
-              size: 19,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    session.sessionType.shortLabel,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${DateUtilsX.relativeDayLabel(DateUtilsX.dateKey(session.localStart!), DateTime.now())} · ${DateUtilsX.formatTime(session.localStart!)}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            StatusBadge(status: session.status),
-            const SizedBox(width: 10),
-            Text(
-              DurationUtilsX.compact(session.completedDuration),
-              style: theme.textTheme.titleSmall?.copyWith(
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: <Widget>[
+              Icon(
+                session.sessionType.isFocus
+                    ? LucideIcons.flame
+                    : LucideIcons.coffee,
+                size: 19,
                 color: theme.colorScheme.primary,
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      session.sessionType.shortLabel,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${DateUtilsX.relativeDayLabel(DateUtilsX.dateKey(session.localStart!), DateTime.now())} · ${DateUtilsX.formatTime(session.localStart!)}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.30,
+                ),
+                child: StatusBadge(status: session.status),
+              ),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.24,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    DurationUtilsX.compact(session.completedDuration),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

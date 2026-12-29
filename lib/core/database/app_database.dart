@@ -1,57 +1,49 @@
-import 'dart:async';
-
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'package:focus/core/database/database_migrations.dart';
 
-/// Centralized SQLite access with version management, migrations, and
-/// reusable CRUD helpers. All queries use parameter binding.
+/// Central SQLite database for Candle Focus.
+///
+/// This class owns the database lifecycle and exposes small helper methods for
+/// CRUD access. Feature repositories keep SQL localized and testable.
 class AppDatabase {
-  AppDatabase({this._factory, this.fileName = 'candle_focus.db'});
+  AppDatabase({String? fileName, String? databaseName})
+    : databaseName =
+          fileName ?? databaseName ?? DatabaseMigrations.databaseName;
 
-  final DatabaseFactory? _factory;
-  final String fileName;
+  final String databaseName;
 
+  /// Backward-compatible alias used by tests/helpers.
+  String get fileName => databaseName;
   Database? _database;
-  Future<Database>? _openFuture;
 
   Future<Database> get database async {
     final existing = _database;
     if (existing != null && existing.isOpen) return existing;
-    return _openFuture ??= _open();
+    _database = await _open();
+    return _database!;
   }
 
   Future<Database> _open() async {
-    try {
-      final factory = _factory ?? databaseFactory;
-      final directory = await factory.getDatabasesPath();
-      final path = p.join(directory, fileName);
-      final db = await factory.openDatabase(
-        path,
-        options: OpenDatabaseOptions(
-          version: DatabaseMigrations.currentVersion,
-          onConfigure: (database) async {
-            await database.execute('PRAGMA foreign_keys = ON');
-          },
-          onCreate: (database, version) async {
-            await DatabaseMigrations.run(database, 0, version);
-          },
-          onUpgrade: (database, oldVersion, newVersion) async {
-            await DatabaseMigrations.run(database, oldVersion, newVersion);
-          },
-        ),
-      );
-      _database = db;
-      return db;
-    } finally {
-      _openFuture = null;
-    }
+    final dbPath = await getDatabasesPath();
+    final path = p.join(dbPath, databaseName);
+    return openDatabase(
+      path,
+      version: DatabaseMigrations.currentVersion,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON;');
+      },
+      onCreate: (db, version) async {
+        await DatabaseMigrations.run(db, 0, version);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        await DatabaseMigrations.run(db, oldVersion, newVersion);
+      },
+    );
   }
 
-  Future<T> transaction<T>(
-    Future<T> Function(DatabaseExecutor txn) action,
-  ) async {
+  Future<T> transaction<T>(Future<T> Function(Transaction txn) action) async {
     final db = await database;
     return db.transaction(action);
   }
@@ -65,20 +57,36 @@ class AppDatabase {
     return db.insert(table, values, conflictAlgorithm: conflictAlgorithm);
   }
 
-  Future<int> insertInTransaction(
-    DatabaseExecutor txn,
+  Future<List<int>> insertBatch(
     String table,
-    Map<String, Object?> values,
-  ) => txn.insert(table, values);
+    List<Map<String, Object?>> rows, {
+    ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.abort,
+  }) async {
+    if (rows.isEmpty) return const <int>[];
+    final db = await database;
+    final batch = db.batch();
+    for (final row in rows) {
+      batch.insert(table, row, conflictAlgorithm: conflictAlgorithm);
+    }
+    final results = await batch.commit(noResult: false, continueOnError: false);
+    return results.cast<int>();
+  }
 
   Future<int> update(
     String table,
     Map<String, Object?> values, {
-    required String where,
-    required List<Object?> whereArgs,
+    String? where,
+    List<Object?>? whereArgs,
+    ConflictAlgorithm conflictAlgorithm = ConflictAlgorithm.abort,
   }) async {
     final db = await database;
-    return db.update(table, values, where: where, whereArgs: whereArgs);
+    return db.update(
+      table,
+      values,
+      where: where,
+      whereArgs: whereArgs,
+      conflictAlgorithm: conflictAlgorithm,
+    );
   }
 
   Future<int> delete(
@@ -92,7 +100,7 @@ class AppDatabase {
 
   Future<List<Map<String, Object?>>> query(
     String table, {
-    bool? distinct,
+    bool distinct = false,
     List<String>? columns,
     String? where,
     List<Object?>? whereArgs,
@@ -146,15 +154,12 @@ class AppDatabase {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-<<<<<<< HEAD
-=======
   Future<void> deleteSetting(String key) => delete(
     'app_settings',
     where: 'setting_key = ?',
     whereArgs: <Object?>[key],
   );
 
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
   Future<void> saveSettings(Map<String, String> entries) async {
     await transaction((txn) async {
       final now = DateTime.now().toUtc().toIso8601String();

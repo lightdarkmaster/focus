@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -66,8 +65,12 @@ class TimerUiState {
 /// lifecycle recovery. All duration math lives in [TimerEngine].
 class TimerController extends Notifier<TimerUiState> {
   Timer? _ticker;
-  final bool _initialized = false;
+  bool _initialized = false;
   bool _busy = false;
+  bool _finishing = false;
+  bool _starting = false;
+  bool _resetting = false;
+  bool _skipping = false;
 
   @override
   TimerUiState build() {
@@ -101,6 +104,7 @@ class TimerController extends Notifier<TimerUiState> {
           clearActive: true,
           clearSnapshot: true,
         );
+        _initialized = true;
         return;
       }
 
@@ -113,6 +117,7 @@ class TimerController extends Notifier<TimerUiState> {
           AppConstants.sessionCompletionNotificationId,
         );
         await _finish(restored, now, SessionStatus.completed);
+        _initialized = true;
         return;
       }
 
@@ -125,6 +130,7 @@ class TimerController extends Notifier<TimerUiState> {
         _startTicker();
         await _scheduleCompletion(restored, snap);
       }
+      _initialized = true;
     } catch (error) {
       state = state.copyWith(initializing: false, error: error);
     } finally {
@@ -138,40 +144,46 @@ class TimerController extends Notifier<TimerUiState> {
     int? plannedSeconds,
     String? presetId,
   }) async {
-    final now = _now;
-    final existing = state.active;
-    if (existing != null) {
-      if (!existing.isRunning) {
-        await resume();
+    if (_starting) return;
+    _starting = true;
+    try {
+      final now = _now;
+      final existing = state.active;
+      if (existing != null) {
+        if (!existing.isRunning) {
+          await resume();
+        }
+        return;
       }
-      return;
-    }
-    final settings = _settings;
-    final sessionType = type ?? SessionType.focus;
-    final duration = plannedSeconds ?? _durationFor(sessionType, settings);
-    if (duration <= 0) return;
+      final settings = _settings;
+      final sessionType = type ?? SessionType.focus;
+      final duration = plannedSeconds ?? _durationFor(sessionType, settings);
+      if (duration <= 0) return;
 
-    await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
-    final active = ActiveTimerState(
-      sessionId: const Uuid().v4(),
-      sessionType: sessionType,
-      plannedDuration: duration,
-      startTime: now,
-      segmentStartedAt: now,
-      accumulatedElapsedSeconds: 0,
-      status: SessionStatus.running,
-      presetId: presetId ?? settings.defaultPresetId,
-    );
-    await _activeRepo.save(active);
-    final snap = TimerEngine.snapshot(active, now);
-    state = state.copyWith(
-      active: active,
-      snapshot: snap,
-      clearLastCompleted: true,
-      clearError: true,
-    );
-    _startTicker();
-    await _scheduleCompletion(active, snap);
+      await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
+      final active = ActiveTimerState(
+        sessionId: const Uuid().v4(),
+        sessionType: sessionType,
+        plannedDuration: duration,
+        startTime: now,
+        segmentStartedAt: now,
+        accumulatedElapsedSeconds: 0,
+        status: SessionStatus.running,
+        presetId: presetId ?? settings.defaultPresetId,
+      );
+      await _activeRepo.save(active);
+      final snap = TimerEngine.snapshot(active, now);
+      state = state.copyWith(
+        active: active,
+        snapshot: snap,
+        clearLastCompleted: true,
+        clearError: true,
+      );
+      _startTicker();
+      await _scheduleCompletion(active, snap);
+    } finally {
+      _starting = false;
+    }
   }
 
   Future<void> pause() async {
@@ -203,42 +215,14 @@ class TimerController extends Notifier<TimerUiState> {
   /// Resets the active timer. Elapsed focus time is preserved as an
   /// interrupted history entry; zero-length sessions are discarded.
   Future<void> reset() async {
-    final active = state.active;
-    if (active == null) return;
-    await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
-    _stopTicker();
-    final now = _now;
-    final elapsed = TimerEngine.snapshot(active, now).elapsedSeconds;
-    if (elapsed > 0) {
-      final record = TimerEngine.finalize(
-        active,
-        now,
-        finalStatus: SessionStatus.interrupted,
-      );
-      await _sessionRepo.save(record);
-      ref.invalidate(sessionHistoryProvider);
-    }
-    await _activeRepo.clear();
-    state = state.copyWith(
-      clearActive: true,
-      clearSnapshot: true,
-      clearLastCompleted: true,
-    );
-    ref.invalidate(dailyTotalsProvider);
-    ref.invalidate(productivityStatsProvider);
-  }
-
-  /// Ends the current session and advances to the next stage of the cycle.
-  Future<void> skip() async {
-    final active = state.active;
-    final now = _now;
-    final nextType = active == null
-        ? SessionType.focus
-        : _nextSessionType(active.sessionType, _settings);
-
-    if (active != null) {
+    if (_resetting) return;
+    _resetting = true;
+    try {
+      final active = state.active;
+      if (active == null) return;
       await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
       _stopTicker();
+      final now = _now;
       final elapsed = TimerEngine.snapshot(active, now).elapsedSeconds;
       if (elapsed > 0) {
         final record = TimerEngine.finalize(
@@ -250,15 +234,57 @@ class TimerController extends Notifier<TimerUiState> {
         ref.invalidate(sessionHistoryProvider);
       }
       await _activeRepo.clear();
+      state = state.copyWith(
+        clearActive: true,
+        clearSnapshot: true,
+        clearLastCompleted: true,
+      );
+      ref.invalidate(dailyTotalsProvider);
+      ref.invalidate(productivityStatsProvider);
+    } finally {
+      _resetting = false;
     }
-    state = state.copyWith(
-      clearActive: true,
-      clearSnapshot: true,
-      clearLastCompleted: true,
-    );
-    await start(type: nextType);
-    ref.invalidate(dailyTotalsProvider);
-    ref.invalidate(productivityStatsProvider);
+  }
+
+  /// Ends the current session and advances to the next stage of the cycle.
+  Future<void> skip() async {
+    if (_skipping) return;
+    _skipping = true;
+    try {
+      final active = state.active;
+      final now = _now;
+      final nextType = active == null
+          ? SessionType.focus
+          : _nextSessionType(active.sessionType, _settings);
+
+      if (active != null) {
+        await _notifications.cancel(
+          AppConstants.sessionCompletionNotificationId,
+        );
+        _stopTicker();
+        final elapsed = TimerEngine.snapshot(active, now).elapsedSeconds;
+        if (elapsed > 0) {
+          final record = TimerEngine.finalize(
+            active,
+            now,
+            finalStatus: SessionStatus.interrupted,
+          );
+          await _sessionRepo.save(record);
+          ref.invalidate(sessionHistoryProvider);
+        }
+        await _activeRepo.clear();
+      }
+      state = state.copyWith(
+        clearActive: true,
+        clearSnapshot: true,
+        clearLastCompleted: true,
+      );
+      await start(type: nextType);
+      ref.invalidate(dailyTotalsProvider);
+      ref.invalidate(productivityStatsProvider);
+    } finally {
+      _skipping = false;
+    }
   }
 
   /// Recalculates remaining time after the app returns to the foreground.
@@ -313,45 +339,53 @@ class TimerController extends Notifier<TimerUiState> {
     DateTime now,
     SessionStatus finalStatus,
   ) async {
-    _stopTicker();
-    await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
-    final record = TimerEngine.finalize(active, now, finalStatus: finalStatus);
-    await _sessionRepo.save(record);
-    await _activeRepo.clear();
+    // Ticker, lifecycle resume and initialize can all observe the same
+    // completion before the first await clears state.active. Finalize once.
+    if (_finishing) return;
+    _finishing = true;
+    try {
+      _stopTicker();
+      await _notifications.cancel(AppConstants.sessionCompletionNotificationId);
+      final record = TimerEngine.finalize(
+        active,
+        now,
+        finalStatus: finalStatus,
+      );
+      await _sessionRepo.save(record);
+      await _activeRepo.clear();
 
-    var settings = _settings;
-    if (finalStatus == SessionStatus.completed && active.sessionType.isFocus) {
-<<<<<<< HEAD
-      await ref
-          .read(appSettingsProvider.notifier)
-          .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
-      settings = _settings;
-=======
-      settings = await ref
-          .read(appSettingsProvider.notifier)
-          .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
->>>>>>> 5c1d49b027620530bd1c0ccfdfb410809c0023a9
-    }
-
-    state = state.copyWith(
-      clearActive: true,
-      clearSnapshot: true,
-      lastCompleted: finalStatus == SessionStatus.completed ? record : null,
-    );
-
-    ref.invalidate(sessionHistoryProvider);
-    ref.invalidate(dailyTotalsProvider);
-    ref.invalidate(productivityStatsProvider);
-
-    if (finalStatus == SessionStatus.completed) {
-      await _notifyCompletion(record, settings);
-      final nextType = _nextSessionType(active.sessionType, settings);
-      final shouldAutoStart = nextType.isBreak
-          ? settings.autoStartBreaks
-          : settings.autoStartFocus;
-      if (shouldAutoStart) {
-        await start(type: nextType);
+      var settings = _settings;
+      if (finalStatus == SessionStatus.completed &&
+          active.sessionType.isFocus) {
+        await ref
+            .read(appSettingsProvider.notifier)
+            .patch((s) => s.copyWith(focusCycleCount: s.focusCycleCount + 1));
+        settings = _settings;
       }
+
+      state = state.copyWith(
+        clearActive: true,
+        clearSnapshot: true,
+        initializing: false,
+        lastCompleted: finalStatus == SessionStatus.completed ? record : null,
+      );
+
+      ref.invalidate(sessionHistoryProvider);
+      ref.invalidate(dailyTotalsProvider);
+      ref.invalidate(productivityStatsProvider);
+
+      if (finalStatus == SessionStatus.completed) {
+        await _notifyCompletion(record, settings);
+        final nextType = _nextSessionType(active.sessionType, settings);
+        final shouldAutoStart = nextType.isBreak
+            ? settings.autoStartBreaks
+            : settings.autoStartFocus;
+        if (shouldAutoStart) {
+          await start(type: nextType);
+        }
+      }
+    } finally {
+      _finishing = false;
     }
   }
 

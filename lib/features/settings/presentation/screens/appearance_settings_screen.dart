@@ -201,6 +201,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<HourglassSandColor>(
+                  isExpanded: true,
                   initialValue: settings.hourglassSandColor,
                   decoration: const InputDecoration(labelText: 'Sand color'),
                   items: HourglassSandColor.values
@@ -216,6 +217,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<HourglassFrameStyle>(
+                  isExpanded: true,
                   initialValue: settings.hourglassFrameStyle,
                   decoration: const InputDecoration(labelText: 'Frame style'),
                   items: HourglassFrameStyle.values

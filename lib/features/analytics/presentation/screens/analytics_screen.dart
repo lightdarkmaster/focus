@@ -120,36 +120,42 @@ class _SummaryGrid extends StatelessWidget {
         DurationUtilsX.compact(stats.longestFocusSession),
       ),
     ];
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisExtent: 82,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: metrics.length,
-      itemBuilder: (context, index) {
-        final item = metrics[index];
-        return AppCard(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: <Widget>[
-              Icon(item.$1, size: 20, color: theme.colorScheme.primary),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(item.$2, style: theme.textTheme.labelSmall),
-                    const SizedBox(height: 4),
-                    Text(item.$3, style: theme.textTheme.titleMedium),
-                  ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = (constraints.maxWidth - 12) / 2;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: metrics
+              .map(
+                (item) => SizedBox(
+                  width: cardWidth,
+                  child: AppCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          item.$1,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(item.$2, style: theme.textTheme.labelSmall),
+                              const SizedBox(height: 4),
+                              Text(item.$3, style: theme.textTheme.titleMedium),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              )
+              .toList(),
         );
       },
     );
@@ -218,13 +224,21 @@ class _BarChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: <Widget>[
               Text(title, style: theme.textTheme.titleMedium),
-              const Spacer(),
-              _LegendDot(color: primary, label: 'Focus'),
-              const SizedBox(width: 12),
-              _LegendDot(color: secondary, label: 'Break'),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _LegendDot(color: primary, label: 'Focus'),
+                  const SizedBox(width: 12),
+                  _LegendDot(color: secondary, label: 'Break'),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 20),
@@ -366,21 +380,31 @@ class _HighlightsCard extends StatelessWidget {
           ...items.map(
             (item) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 9),
-              child: Row(
-                children: <Widget>[
-                  Icon(item.$1, size: 18, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(item.$2, style: theme.textTheme.bodyMedium),
-                  ),
-                  Text(
-                    item.$3,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.primary,
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: <Widget>[
+                    Icon(item.$1, size: 18, color: theme.colorScheme.primary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(item.$2, style: theme.textTheme.bodyMedium),
                     ),
-                    textAlign: TextAlign.right,
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth * 0.55,
+                      ),
+                      child: Text(
+                        item.$3,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                        textAlign: TextAlign.right,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

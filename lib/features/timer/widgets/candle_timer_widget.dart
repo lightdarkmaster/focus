@@ -14,7 +14,7 @@ import 'package:focus/shared/providers/app_providers.dart';
 import 'package:focus/shared/widgets/app_dialogs.dart';
 import 'package:focus/core/theme/app_colors.dart';
 
-/// Physical candle countdown. The candle itself is the timer.
+/// Physical candle/hourglass countdown. The visual itself is the timer.
 class CandleTimerWidget extends ConsumerStatefulWidget {
   const CandleTimerWidget({super.key, this.expanded = false});
 
@@ -111,10 +111,10 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
             duration: const Duration(milliseconds: 350),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
-            child: settings.timerVisualStyle == TimerVisualStyle.hourglass
+            child: isHourglass
                 ? RealisticHourglassTimer(
                     key: ValueKey<String>(
-                      'hourglass-${active?.sessionId ?? 'idle'}-${displayType.name}-${clampedCandleSize.round()}-${settings.hourglassSandColor.name}-${settings.hourglassFrameStyle.name}-${settings.hourglassParticlesEnabled}',
+                      'hourglass-${active?.sessionId ?? 'idle'}-${displayType.name}-${clampedCandleSize.round()}-${settings.hourglassSandColor.name}-${settings.hourglassFrameStyle.name}-${settings.hourglassParticlesEnabled}-${settings.hourglassTheme.name}',
                     ),
                     remainingDuration: Duration(seconds: remainingSeconds),
                     totalDuration: Duration(seconds: safeTotalSeconds),
@@ -126,7 +126,7 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
                     sandColor: settings.hourglassSandColor,
                     frameStyle: settings.hourglassFrameStyle,
                     particlesEnabled: settings.hourglassParticlesEnabled,
-                    accentColor: Theme.of(context).colorScheme.primary,
+                    accentColor: theme.colorScheme.primary,
                   )
                 : RealisticCandleTimer(
                     key: candleKey,
@@ -228,8 +228,11 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
             ],
           ],
           SizedBox(height: compact ? 12 : 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: <Widget>[
               if (!hasActive || (!isRunning && !isComplete))
                 FilledButton.icon(
@@ -262,13 +265,12 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
                   label: const Text('Pause'),
                 ),
               if (hasActive) ...<Widget>[
-                const SizedBox(width: 12),
                 OutlinedButton(
                   onPressed: () async {
                     final confirmed = await showConfirmDialog(
                       context,
                       title: 'Reset this candle?',
-                      message: 'The candle will be restored to full height. Time already focused will be saved as an interrupted session.',
+                      message: 'The timer will be restored to full length. Time already focused will be saved as an interrupted session.',
                       confirmLabel: 'Reset',
                       destructive: false,
                     );
@@ -277,7 +279,6 @@ class _CandleTimerWidgetState extends ConsumerState<CandleTimerWidget> {
                   },
                   child: const Icon(LucideIcons.rotateCcw, size: 18),
                 ),
-                const SizedBox(width: 12),
                 OutlinedButton(
                   onPressed: controller.skip,
                   child: const Icon(LucideIcons.skipForward, size: 18),

@@ -213,14 +213,17 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                               color: theme.colorScheme.primary,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Attach to session',
-                              style: theme.textTheme.titleSmall,
+                            Expanded(
+                              child: Text(
+                                'Attach to session',
+                                style: theme.textTheme.titleSmall,
+                              ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 10),
                         DropdownButtonFormField<String?>(
+                          isExpanded: true,
                           initialValue: _sessionId,
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),

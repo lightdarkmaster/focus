@@ -71,9 +71,11 @@ class AboutScreen extends ConsumerWidget {
                       color: theme.colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '100% offline · Your data stays yours',
-                      style: theme.textTheme.labelMedium,
+                    Expanded(
+                      child: Text(
+                        '100% offline · Your data stays yours',
+                        style: theme.textTheme.labelMedium,
+                      ),
                     ),
                   ],
                 ),

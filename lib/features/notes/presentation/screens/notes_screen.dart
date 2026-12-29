@@ -126,7 +126,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: <Widget>[
                 FilterChip(
                   label: const Text('Favorites'),
@@ -135,7 +137,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                       .read(notesNotifierProvider.notifier)
                       .setQuery(query.copyWith(favoritesOnly: v)),
                 ),
-                const SizedBox(width: 8),
                 FilterChip(
                   label: const Text('Archived'),
                   selected: query.showArchived,

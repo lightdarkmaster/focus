@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +23,8 @@ class CandleFocusApp extends ConsumerStatefulWidget {
 
 class _CandleFocusAppState extends ConsumerState<CandleFocusApp>
     with WidgetsBindingObserver {
+  bool _keepScreenOnActive = false;
+
   @override
   void initState() {
     super.initState();
@@ -30,11 +34,18 @@ class _CandleFocusAppState extends ConsumerState<CandleFocusApp>
       ref.read(timerControllerProvider.notifier).initialize();
       // Warm up onboarding state so the splash transition is immediate.
       ref.read(onboardingCompletedProvider.future);
+      _syncKeepScreenOn(
+        ref.read(appSettingsProvider),
+        ref.read(timerControllerProvider),
+      );
     });
   }
 
   @override
   void dispose() {
+    if (_keepScreenOnActive) {
+      unawaited(ref.read(keepScreenOnServiceProvider).setEnabled(false));
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -44,8 +55,23 @@ class _CandleFocusAppState extends ConsumerState<CandleFocusApp>
     ref.read(timerControllerProvider.notifier).handleLifecycle(state);
   }
 
+  void _syncKeepScreenOn(AppSettings settings, TimerUiState timer) {
+    final shouldKeep = settings.keepScreenOn && timer.isRunning;
+    if (shouldKeep == _keepScreenOnActive) return;
+    _keepScreenOnActive = shouldKeep;
+    unawaited(ref.read(keepScreenOnServiceProvider).setEnabled(shouldKeep));
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen<AppSettings>(
+      appSettingsProvider,
+      (_, next) => _syncKeepScreenOn(next, ref.read(timerControllerProvider)),
+    );
+    ref.listen<TimerUiState>(
+      timerControllerProvider,
+      (_, next) => _syncKeepScreenOn(ref.read(appSettingsProvider), next),
+    );
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
     final settings = ref.watch(appSettingsProvider);

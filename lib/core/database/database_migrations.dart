@@ -3,6 +3,8 @@ import 'package:sqflite/sqflite.dart';
 /// Versioned SQLite migrations. Each index corresponds to `fromVersion`,
 /// so migration at index 0 upgrades an empty database to version 1.
 abstract final class DatabaseMigrations {
+  static const String databaseName = 'candle_focus.db';
+  static const int latestVersion = currentVersion;
   static const int currentVersion = 2;
 
   static final List<Future<void> Function(DatabaseExecutor db)> migrations =
@@ -10,6 +12,12 @@ abstract final class DatabaseMigrations {
         _createInitialSchema,
         _addSessionMetadata,
       ];
+
+  static Future<void> onCreate(DatabaseExecutor db, int version) =>
+      run(db, 0, version);
+
+  static Future<void> onUpgrade(DatabaseExecutor db, int from, int to) =>
+      run(db, from, to);
 
   static Future<void> run(DatabaseExecutor db, int from, int to) async {
     for (var version = from; version < to; version++) {
